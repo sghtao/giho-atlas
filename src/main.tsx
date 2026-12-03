@@ -5,11 +5,9 @@ import type { Work } from './model'
 import { Byline, Mark } from './Marks'
 import { WorkMap } from './WorkMap'
 import { Reader } from './Reader'
-import mapIcon from './art/map.svg?raw'
-import indexIcon from './art/index.svg?raw'
+import { ViewButton, type View } from './ViewButton'
 import './style.css'
 
-type View = 'map' | 'index'
 const workById = new Map(catalog.works.map(w => [w.id, w]))
 const indexOrder = [...catalog.works].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
 const root = document.getElementById('giho-atlas')!
@@ -49,11 +47,8 @@ function App() {
   }
   return <main className="atlas" onKeyDown={event => { if (event.key === 'Escape' && selected) { close(); event.preventDefault() } }}>
     <header className="mast"><h1>Giho Atlas</h1><nav aria-label="Views">
-      {(['map', 'index'] as const).map(view => <button key={view} type="button" data-view={view} aria-pressed={state.view === view}
-        onClick={() => { origin.current = null; change(view, null) }}>
-        <span className="nav-icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: view === 'map' ? mapIcon : indexIcon }} />
-        <span>{view === 'map' ? 'Map' : 'Index'}</span>
-      </button>)}
+      {(['map', 'index'] as const).map(view => <ViewButton key={view} view={view} selected={state.view === view}
+        onSelect={() => { origin.current = null; change(view, null) }} />)}
     </nav></header>
     {state.view === 'map'
       ? <WorkMap catalog={catalog} selected={state.selected} onSelect={choose} />
@@ -61,7 +56,7 @@ function App() {
         <button type="button" key={work.id} data-index-work={work.id} aria-pressed={selected?.id === work.id}
           onClick={evt => choose(work, evt.currentTarget)}>
           <Mark work={work}/><span className="index-title">{work.title}{work.date && <small>{work.date}</small>}</span>
-          <Byline work={work} count />
+          <Byline work={work} count engaged={selected?.id === work.id} />
         </button>)}</section>}
     {selected && <Reader key={selected.id} work={selected} catalog={catalog} close={close} select={work => change(state.view, work.id)} />}
   </main>

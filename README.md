@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-`npm test`는 콘텐츠와 연결 관계를 검증합니다. `npm run build`는 타입 검사를 거쳐 정적 사이트를 `dist/`에 만들고, `npm run preview`는 그 결과를 엽니다.
+`npm test`는 콘텐츠와 연결 관계, 역할별 아바타와 상태별 오브를 검증합니다. `npm run build`는 타입 검사를 거쳐 정적 사이트를 `dist/`에 만들고, `npm run preview`는 그 결과를 엽니다.
 
 ## 작업 추가
 
@@ -44,6 +44,12 @@ ideas:
   - title: Token securities
     focus: Koscom research
 ```
+
+## 역할과 상태
+
+역할과 상태는 Markdown의 `role`, `state`로 지정합니다. Researcher는 Bot Avatars의 `flower`에 둥근 안경을 쓰고, Solutions Architect는 `mech`로 표시됩니다. Thinking Orbs는 Thinking에 `breathing`, Researching에 `searching`, Writing에 `composing`, Designing에 `connecting`, Building에 `working`을 사용합니다. Published는 검은 점입니다.
+
+Map과 Index 버튼은 Hairline의 `branches`와 `riffle`을 사용합니다. GSAP은 지도 연결선과 상세 패널의 전환을 맡습니다.
 
 ## 배포
 

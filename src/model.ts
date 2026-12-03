@@ -1,11 +1,12 @@
 export type Role = 'Researcher' | 'Solutions Architect'
+export type WorkState = 'Thinking' | 'Researching' | 'Writing' | 'Designing' | 'Building' | 'Published'
 export type Idea = { id: string; title: string; focus: string }
 export type Work = {
   id: string
   title: string
   originalTitle: string
   role: Role
-  state: string
+  state: WorkState
   date: string
   url: string
   summary: string

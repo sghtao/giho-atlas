@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { gsap } from 'gsap'
 import type { Catalog, Connection, Work } from './model'
 import { Byline, Mark } from './Marks'
 
@@ -27,6 +28,9 @@ export function WorkMap({ catalog, selected, onSelect }: {
   catalog: Catalog; selected: string | null; onSelect: (w: Work, el: HTMLElement) => void
 }) {
   const field = useRef<HTMLDivElement>(null)
+  const [hovered, setHovered] = useState<string | null>(null)
+  const [focused, setFocused] = useState<string | null>(null)
+  const emphasis = selected ?? hovered ?? focused
   useLayoutEffect(() => {
     const el = field.current!
     let alive = true
@@ -58,6 +62,26 @@ export function WorkMap({ catalog, selected, onSelect }: {
       window.removeEventListener('pageshow', draw)
     }
   }, [catalog])
+  useLayoutEffect(() => {
+    const paths = Array.from(field.current!.querySelectorAll<SVGPathElement>('.edges path'))
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    function paint() {
+      for (const path of paths) {
+        const active = path.dataset.emphasis === 'active'
+        const quiet = path.dataset.emphasis === 'quiet'
+        gsap.to(path, {
+          stroke: active ? '#333' : quiet ? '#ddd' : '#aaa', strokeWidth: active ? 1.35 : 1.05,
+          duration: motion.matches ? 0 : .18, ease: 'power2.out', overwrite: 'auto'
+        })
+      }
+    }
+    paint()
+    motion.addEventListener('change', paint)
+    return () => {
+      motion.removeEventListener('change', paint)
+      gsap.killTweensOf(paths)
+    }
+  }, [catalog, emphasis])
   const adjacent = new Set([selected])
   for (const edge of catalog.connections) if (selected && connected(edge, selected)) {
     adjacent.add(edge.from); adjacent.add(edge.to)
@@ -67,15 +91,17 @@ export function WorkMap({ catalog, selected, onSelect }: {
       '--map-scale': catalog.height / 650 } as CSSProperties}>
       <svg className="edges" aria-hidden="true">{catalog.connections.map(link =>
         <path key={[link.from, link.to, link.kind].join('/')} data-from={link.from} data-to={link.to} data-kind={link.kind}
-          data-emphasis={selected ? (connected(link, selected) ? 'active' : 'quiet') : 'default'} />)}</svg>
+          data-emphasis={emphasis ? (connected(link, emphasis) ? 'active' : 'quiet') : 'default'} />)}</svg>
       {[...catalog.works].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.id.localeCompare(b.id)).map(work =>
         <button key={work.id} type="button" className={'work-node ' + work.side} data-work={work.id}
           data-muted={!!selected && !adjacent.has(work.id)} aria-pressed={selected === work.id}
           aria-label={[work.title, work.role, work.state, work.ideas.length ? work.ideas.length + ' ideas' : ''].filter(Boolean).join(', ')}
           style={{ left: 100 * work.anchor[0] / catalog.width + '%', top: 100 * work.anchor[1] / catalog.height + '%' }}
+          onPointerEnter={event => { if (event.pointerType !== 'touch') setHovered(work.id) }} onPointerLeave={() => setHovered(null)}
+          onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setFocused(work.id) }} onBlur={() => setFocused(null)}
           onClick={event => onSelect(work, event.currentTarget)}>
           <Mark work={work} />
-          <span className="node-copy"><span className="work-title">{work.title}</span><Byline work={work} count /></span>
+          <span className="node-copy"><span className="work-title">{work.title}</span><Byline work={work} count engaged={work.id === emphasis} /></span>
         </button>)}
     </div>
     <div className="legend"><span><i />Series or next step</span><span><i className="dashes" />Revisited in an essay</span></div>
