@@ -42,7 +42,7 @@ connections:
 ideas:
   - 다음에 확인할 질문
   - title: Token securities
-    focus: Koscom research
+    focus: Hyperledger Fabric
 ```
 
 ## 역할과 상태

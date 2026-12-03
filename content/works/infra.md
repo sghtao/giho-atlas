@@ -11,7 +11,8 @@ ideas:
     focus: "Hyperledger Besu"
   - id: koscom-securities
     title: "Token securities"
-    focus: "Koscom research"
+    # Koscom's KoSTO issuance ledger: https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=02299286645510584
+    focus: "Hyperledger Fabric"
   - id: stablecoins-op-stack
     title: "Stablecoins"
     focus: "OP Stack"
