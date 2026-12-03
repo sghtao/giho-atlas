@@ -2,13 +2,17 @@ import { BotAvatar } from 'bot-avatars'
 import { ThinkingOrb, type OrbState, type OrbSize } from 'thinking-orbs'
 import type { Work, WorkState } from './model'
 
-type InProgress = Exclude<WorkState, 'Published'>
+type InProgress = Exclude<WorkState, 'Completed' | 'Published'>
 const orbStates: Record<InProgress, OrbState> = {
   Thinking: 'breathing',
   Researching: 'searching',
   Writing: 'composing',
   Designing: 'connecting',
   Building: 'working'
+}
+
+function isInProgress(state: WorkState): state is InProgress {
+  return Object.hasOwn(orbStates, state)
 }
 
 function StatusOrb({ state, size }: { state: InProgress; size: OrbSize }) {
@@ -25,7 +29,7 @@ export function Bulb() {
 
 export function Mark({ work }: { work: Work }) {
   return <span className="work-mark" data-marker={work.id} aria-hidden="true">
-    {work.state === 'Published' ? <span className="published-dot" /> : <StatusOrb state={work.state} size={32} />}
+    {isInProgress(work.state) ? <StatusOrb state={work.state} size={32} /> : <span className="work-dot" />}
   </span>
 }
 
@@ -42,7 +46,7 @@ export function Byline({ work, count = false, engaged = false, roleDisclosure }:
       ? <button type="button" className="persona" aria-expanded={roleDisclosure.open} aria-controls="atlas-role-note"
           onClick={roleDisclosure.toggle}>{persona}</button>
       : <span className="persona">{persona}</span>}
-    <span className="state">{roleDisclosure && work.state !== 'Published' && <StatusOrb state={work.state} size={20} />}{work.state}</span>
+    <span className="state">{roleDisclosure && isInProgress(work.state) && <StatusOrb state={work.state} size={20} />}{work.state}</span>
     {count && work.ideas.length > 0 && <span className="idea-count" aria-label={work.ideas.length + ' ideas'}>
       <Bulb />{work.ideas.length}
     </span>}

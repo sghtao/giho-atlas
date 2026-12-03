@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { parse } from 'yaml'
 
-const states = new Set(['Thinking', 'Researching', 'Writing', 'Designing', 'Building', 'Published'])
+const states = new Set(['Thinking', 'Researching', 'Writing', 'Designing', 'Building', 'Completed', 'Published'])
 const roles = new Set(['Researcher', 'Solutions Architect'])
 const mapWidth = 1440
 const mapHeight = 650

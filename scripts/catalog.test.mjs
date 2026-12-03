@@ -34,7 +34,10 @@ test('one new Markdown file adds a work and its relationship without moving the 
   for (const work of current.works) assert.deepEqual(next.works.find(w => w.id === work.id), work)
   const added = next.works.find(w => w.id === 'new-work')
   assert.ok(added.anchor[1] > current.height && added.anchor[1] < next.height)
-  assert.deepEqual(next.connections.at(-1), { from: 'hangang', to: 'new-work', kind: 'sequence', reason: 'Next question.' })
+  assert.deepEqual(next.connections.filter(link => link.to !== added.id), current.connections)
+  assert.deepEqual(next.connections.filter(link => link.to === added.id), [
+    { from: 'hangang', to: added.id, kind: 'sequence', reason: 'Next question.' }
+  ])
 })
 
 test('unfinished ideas can omit a source while a published work must point to a source', () => {
@@ -42,6 +45,13 @@ test('unfinished ideas can omit a source while a published work must point to a 
   assert.throws(() => readWork(minimal + '---\n', 'note.md'), /note.md: missing source URL/)
   assert.throws(() => readWork(minimal + 'url: https://example.org\npublished_at: 2026-02-31\n---\n', 'note.md'), /date/)
   assert.throws(() => readWork(minimal + 'url: broken\n---\n', 'note.md'), /HTTPS/)
+})
+
+test('a completed design can receive its portfolio link later', () => {
+  const front = '---\ntitle: A design\nrole: Solutions Architect\nstate: Completed\n'
+  const parse = (metadata = '') => readWork(front + metadata + '---\n', 'design.md')
+  assert.equal(parse().url, '')
+  assert.equal(parse('url: https://example.org/portfolio\n').url, 'https://example.org/portfolio')
 })
 
 test('connections must point to independent works', async () => {

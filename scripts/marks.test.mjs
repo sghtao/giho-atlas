@@ -23,7 +23,7 @@ after(() => server?.close())
 const work = { id: 'sample', role: 'Researcher', state: 'Thinking', ideas: [] }
 const render = (component, props) => renderToStaticMarkup(createElement(component, props))
 
-test('unfinished works render the corresponding Thinking Orbs canvas, published works a dot', () => {
+test('unfinished works render their Thinking Orbs canvas, completed and published works a dot', () => {
   for (const [state, label] of Object.entries({
     Thinking: 'Thinking…', Researching: 'Searching…', Writing: 'Composing…',
     Designing: 'Connecting…', Building: 'Working…'
@@ -33,9 +33,11 @@ test('unfinished works render the corresponding Thinking Orbs canvas, published 
     assert.ok(output.includes('aria-label="' + label + '"'), state)
     assert.doesNotMatch(output, /<img\b/)
   }
-  const published = render(Mark, { work: { ...work, state: 'Published' } })
-  assert.match(published, /class="published-dot"/)
-  assert.doesNotMatch(published, /<canvas\b|<img\b/)
+  for (const state of ['Completed', 'Published']) {
+    const marker = render(Mark, { work: { ...work, state } })
+    assert.match(marker, /class="work-dot"/)
+    assert.doesNotMatch(marker, /<canvas\b|<img\b/)
+  }
 })
 
 test('each role keeps its Bot Avatars character in the map, index and reader', () => {

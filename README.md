@@ -32,7 +32,7 @@ connections:
 
 `from`에는 이전 작업의 ID를, `to`에는 다음 작업의 ID를 씁니다. 둘 중 하나와 연결 이유를 함께 적습니다. 기본 연결은 실선이고, 앞선 작업을 다시 인용하는 관계에는 `kind: revisited`를 씁니다. 기존 연결 목록은 `content/connections.yml`에 있습니다. 새 파일의 위치를 생략하면 지도가 자동으로 확장됩니다.
 
-발행한 작업은 `state: Published`와 원문의 HTTPS `url`을 지정합니다. 발행일은 `published_at: "YYYY-MM-DD"`, 원래 제목은 `original_title`로 기록할 수 있습니다. 역할은 `Researcher` 또는 `Solutions Architect`이며 작업 단계는 Thinking, Researching, Writing, Designing, Building, Published 중에서 고릅니다.
+완료한 설계는 `state: Completed`로 기록하고, 포트폴리오 페이지가 생기면 `url`을 추가합니다. 발행한 글은 `state: Published`와 원문의 HTTPS `url`을 지정합니다. 발행일은 `published_at: "YYYY-MM-DD"`, 원래 제목은 `original_title`로 기록할 수 있습니다. 역할은 `Researcher` 또는 `Solutions Architect`이며 작업 단계는 Thinking, Researching, Writing, Designing, Building, Completed, Published 중에서 고릅니다.
 
 ## 프로젝트에 소재 추가
 
@@ -47,7 +47,7 @@ ideas:
 
 ## 역할과 상태
 
-역할과 상태는 Markdown의 `role`, `state`로 지정합니다. Researcher는 Bot Avatars의 `flower`에 둥근 안경을 쓰고, Solutions Architect는 `mech`로 표시됩니다. Thinking Orbs는 Thinking에 `breathing`, Researching에 `searching`, Writing에 `composing`, Designing에 `connecting`, Building에 `working`을 사용합니다. Published는 검은 점입니다.
+역할과 상태는 Markdown의 `role`, `state`로 지정합니다. Researcher는 Bot Avatars의 `flower`에 둥근 안경을 쓰고, Solutions Architect는 `mech`로 표시됩니다. Thinking Orbs는 Thinking에 `breathing`, Researching에 `searching`, Writing에 `composing`, Designing에 `connecting`, Building에 `working`을 사용합니다. Completed와 Published는 검은 점입니다.
 
 Map과 Index 버튼은 Hairline의 `branches`와 `riffle`을 사용합니다. GSAP은 지도 연결선과 상세 패널의 전환을 맡습니다.
 

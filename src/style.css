@@ -48,7 +48,7 @@
 #giho-atlas .work-node.above { flex-direction: column-reverse; transform: translate(calc(var(--mark) / -2),calc(-100% + var(--mark) / 2)); }
 #giho-atlas .work-node[data-muted=true] { opacity: .6; }
 #giho-atlas .work-mark { display: inline-grid; place-items: center; height: var(--mark,32px); width: var(--mark,32px); flex: none; background: #fff; border-radius: 50%; }
-#giho-atlas .published-dot { width: 42%; height: 42%; border-radius: 50%; background: #171717; }
+#giho-atlas .work-dot { width: 42%; height: 42%; border-radius: 50%; background: #171717; }
 #giho-atlas .node-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; max-width: 100%; }
 #giho-atlas .work-title { max-width: 100%; background: #fff; line-height: 1.12; font-size: clamp(18px,2.0cqw,29px); font-weight: 580; letter-spacing: -.044em; overflow-wrap: break-word; }
 #giho-atlas .work-node:is(:hover,[aria-pressed=true]) .work-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .17em; }

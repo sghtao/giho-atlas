@@ -1,5 +1,5 @@
 export type Role = 'Researcher' | 'Solutions Architect'
-export type WorkState = 'Thinking' | 'Researching' | 'Writing' | 'Designing' | 'Building' | 'Published'
+export type WorkState = 'Thinking' | 'Researching' | 'Writing' | 'Designing' | 'Building' | 'Completed' | 'Published'
 export type Idea = { id: string; title: string; focus: string }
 export type Work = {
   id: string
