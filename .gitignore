@@ -1,0 +1,14 @@
+.omx/
+**/.obsidian/
+**/.llm-wiki/
+**/.cache/
+**/.superpowers/
+**/agent-workspace/
+.DS_Store
+Thumbs.db
+
+# Local content migration backup
+.local-backups/
+node_modules/
+dist/
+vault/

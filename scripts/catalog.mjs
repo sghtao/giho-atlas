@@ -1,0 +1,120 @@
+import { readdir, readFile } from 'node:fs/promises'
+import path from 'node:path'
+import { parse } from 'yaml'
+
+const states = new Set(['Thinking', 'Researching', 'Writing', 'Designing', 'Building', 'Published'])
+const roles = new Set(['Researcher', 'Solutions Architect'])
+const mapWidth = 1440
+const mapHeight = 650
+
+function insist(ok, message) {
+  if (!ok) throw new Error(message)
+}
+
+function nonempty(value) {
+  return typeof value === 'string' && value.trim().length > 0
+}
+
+export function readWork(source, filename) {
+  const front = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source)
+  insist(front, filename + ': missing front matter')
+  const item = parse(front[1])
+  insist(item && typeof item === 'object' && !Array.isArray(item), filename + ': expected work metadata')
+  const id = item.id ?? path.basename(filename, '.md')
+  insist(nonempty(id) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id), filename + ': invalid work id')
+  insist(nonempty(item.title) && roles.has(item.role) && states.has(item.state), filename + ': invalid title, role, or state')
+  if (item.state === 'Published') insist(nonempty(item.url), filename + ': missing source URL')
+  if (item.url != null) insist(nonempty(item.url) && URL.canParse(item.url) && new URL(item.url).protocol === 'https:', filename + ': expected an HTTPS source URL')
+  if (item.original_title != null) insist(nonempty(item.original_title), filename + ': invalid original title')
+  if (item.published_at != null) {
+    const date = new Date(item.published_at + 'T00:00:00Z')
+    insist(typeof item.published_at === 'string' && Number.isFinite(+date) && date.toISOString().slice(0, 10) === item.published_at, filename + ': expected a date in YYYY-MM-DD format')
+  }
+  if (item.anchor) insist(Array.isArray(item.anchor) && item.anchor.length === 2 && item.anchor.every(Number.isFinite), filename + ': invalid map position')
+  if (item.label_side) insist(['above', 'below'].includes(item.label_side), filename + ': invalid label side')
+  const rawIdeas = item.ideas ?? []
+  insist(Array.isArray(rawIdeas), filename + ': ideas must be a list')
+  const keys = new Set()
+  const ideas = rawIdeas.map(value => {
+    const idea = typeof value === 'string' ? { title: value } : value
+    insist(idea && nonempty(idea.title), filename + ': an idea needs a title')
+    if (idea.focus != null) insist(nonempty(idea.focus), filename + ': invalid study material')
+    const id = idea.id ?? idea.title
+    insist(nonempty(id) && !keys.has(id), filename + ': give this idea a unique id')
+    keys.add(id)
+    return { id, title: idea.title, focus: idea.focus ?? '' }
+  })
+  const relations = item.connections ?? []
+  insist(Array.isArray(relations), filename + ': connections must be a list')
+  const connections = relations.map(link => {
+    insist(link && typeof link === 'object' && (('from' in link) !== ('to' in link)), filename + ': specify one end of the connection (from or to)')
+    return { from: link.from ?? id, to: link.to ?? id, kind: link.kind ?? 'sequence', reason: link.reason }
+  })
+  return { id, title: item.title, originalTitle: item.original_title ?? '', date: item.published_at ?? '', connections,
+    url: item.url ?? '', role: item.role, state: item.state, anchor: item.anchor,
+    side: item.label_side ?? 'below', ideas, summary: source.slice(front[0].length).trim() }
+}
+
+function extendCuratedMap(works, connections) {
+  const positions = new Map(works.filter(work => work.anchor).map(work => [work.id, work.anchor]))
+  const lanes = [160, 610, 1060].map(x => ({ x, count: 0 }))
+  const neighbors = new Map(works.map(work => [work.id, []]))
+  for (const { from, to } of connections) {
+    neighbors.get(from).push(to)
+    neighbors.get(to).push(from)
+  }
+  for (const work of works) {
+    if (work.anchor) continue
+    const adjacent = neighbors.get(work.id).map(id => positions.get(id)).filter(Boolean)
+    const center = adjacent.length ? adjacent.reduce((sum, point) => sum + point[0], 0) / adjacent.length : mapWidth / 2
+    const lane = [...lanes].sort((a, b) => a.count - b.count || Math.abs(a.x - center) - Math.abs(b.x - center))[0]
+    positions.set(work.id, [lane.x, mapHeight + 85 + lane.count * 245])
+    lane.count++
+  }
+  return {
+    width: mapWidth,
+    height: mapHeight + Math.max(...lanes.map(lane => lane.count)) * 245,
+    works: works.map(work => work.anchor ? work : { ...work, anchor: positions.get(work.id), side: 'below' }),
+    connections
+  }
+}
+
+export async function makeCatalog(records, globalConnections = []) {
+  insist(Array.isArray(globalConnections), 'Connections must be a list')
+  const connections = [...globalConnections]
+  const works = records.map(({ connections: local = [], ...work }) => {
+    connections.push(...local)
+    return work
+  })
+  const ids = new Set(works.map(work => work.id))
+  insist(ids.size === works.length, 'Duplicate work id')
+  const edges = new Set()
+  for (const link of connections) {
+    insist(link && typeof link === 'object', 'A connection must specify both works')
+    insist(ids.has(link.from) && ids.has(link.to) && link.from !== link.to, 'Invalid work connection: ' + link.from + ' / ' + link.to)
+    insist(['sequence', 'revisited'].includes(link.kind) && nonempty(link.reason), 'Missing connection type or reason')
+    const key = [link.from, link.to, link.kind].join('/')
+    insist(!edges.has(key), 'Duplicate connection ' + key)
+    edges.add(key)
+  }
+  if (works.every(w => w.anchor)) return { works, connections, width: mapWidth, height: mapHeight }
+  if (works.some(w => w.anchor)) return extendCuratedMap(works, connections)
+  const { default: ELK } = await import('elkjs/lib/elk.bundled.js')
+  const graph = await new ELK().layout({
+    id: 'atlas', layoutOptions: { 'elk.algorithm': 'layered', 'elk.direction': 'RIGHT',
+      'elk.spacing.nodeNode': '50', 'elk.layered.spacing.nodeNodeBetweenLayers': '65' },
+    children: works.map(w => ({ id: w.id, width: 270, height: 130 })),
+    edges: connections.map((e, i) => ({ id: String(i), sources: [e.from], targets: [e.to] }))
+  })
+  const positions = new Map(graph.children.map(n => [n.id, [n.x + 52, n.y + 42]]))
+  return { works: works.map(w => ({ ...w, anchor: positions.get(w.id), side: 'below' })),
+    connections, width: graph.width + 100, height: graph.height + 100 }
+}
+
+export async function loadCatalog(base) {
+  const dir = path.join(base, 'works')
+  const names = (await readdir(dir)).filter(name => name.endsWith('.md')).sort()
+  const works = await Promise.all(names.map(async name => readWork(await readFile(path.join(dir, name), 'utf8'), name)))
+  const links = parse(await readFile(path.join(base, 'connections.yml'), 'utf8'))
+  return makeCatalog(works, links)
+}

@@ -1,0 +1,52 @@
+# Giho Atlas
+
+신기호의 디지털자산 리서치와 금융 인프라 설계를 연결한 포트폴리오입니다. Map에서 작업 사이의 관계를 따라가거나 Index에서 제목을 골라 원문과 관련 작업을 볼 수 있습니다.
+
+## 실행
+
+Node.js 22.12 이상에서 실행합니다.
+
+```sh
+npm ci
+npm run dev
+```
+
+`npm test`는 콘텐츠와 연결 관계를 검증합니다. `npm run build`는 타입 검사를 거쳐 정적 사이트를 `dist/`에 만들고, `npm run preview`는 그 결과를 엽니다.
+
+## 작업 추가
+
+`content/works/`에 Markdown 파일을 하나 추가합니다. 파일명이 작업 ID가 됩니다. 예를 들어 `next-question.md`에 아래 내용을 넣으면 `Project Hangang`과 연결된 새 노드가 생깁니다.
+
+```markdown
+---
+title: 프로젝트 한강의 다음 질문
+role: Researcher
+state: Thinking
+connections:
+  - from: hangang
+    reason: 한강에서 참여 은행이 맡는 역할을 더 살펴본다.
+---
+
+이 작업에서 답하고 싶은 질문을 적습니다.
+```
+
+`from`에는 이전 작업의 ID를, `to`에는 다음 작업의 ID를 씁니다. 둘 중 하나와 연결 이유를 함께 적습니다. 기본 연결은 실선이고, 앞선 작업을 다시 인용하는 관계에는 `kind: revisited`를 씁니다. 기존 연결 목록은 `content/connections.yml`에 있습니다. 새 파일의 위치를 생략하면 지도가 자동으로 확장됩니다.
+
+발행한 작업은 `state: Published`와 원문의 HTTPS `url`을 지정합니다. 발행일은 `published_at: "YYYY-MM-DD"`, 원래 제목은 `original_title`로 기록할 수 있습니다. 역할은 `Researcher` 또는 `Solutions Architect`이며 작업 단계는 Thinking, Researching, Writing, Designing, Building, Published 중에서 고릅니다.
+
+## 프로젝트에 소재 추가
+
+`content/works/infra.md`의 `ideas`에 제목 한 줄을 더하면 전구 옆 숫자와 상세 목록이 함께 바뀝니다. 공부할 기술이나 기관을 함께 적을 때는 `title`과 `focus`를 씁니다.
+
+```yaml
+ideas:
+  - 다음에 확인할 질문
+  - title: Token securities
+    focus: Koscom research
+```
+
+## 배포
+
+GitHub Pages에서 배포 소스를 GitHub Actions로 설정하면 `main`의 변경을 검사한 뒤 `dist/`를 배포합니다. Pull request에서는 검사와 빌드만 실행합니다. 사이트 자산 경로는 상대 경로이며, 노드 상세는 `?work=hangang`, 목록의 인프라 상세는 `?view=index&work=infra`로 바로 열 수 있습니다.
+
+Pretendard는 사이트와 함께 제공합니다. [폰트 라이선스](public/fonts/OFL.txt)

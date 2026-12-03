@@ -1,0 +1,122 @@
+@font-face {
+  font-family: AtlasPretendard;
+  src: local("Pretendard Variable"), url("./art/fonts/PretendardVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+#giho-atlas {
+  container-type: inline-size;
+  color-scheme: light;
+  width: 100%;
+  min-width: 0;
+  background: white;
+  color: #141414;
+  font: 400 16px/1.45 AtlasPretendard, Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+#giho-atlas *, #giho-atlas *::after { box-sizing: border-box; }
+#giho-atlas :is(h1,h2,h3,p,ul) { margin: 0; }
+#giho-atlas ul { padding: 0; list-style: none; }
+#giho-atlas button {
+  border: 0; color: inherit; font: inherit; background: transparent; padding: 0;
+  cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent;
+}
+#giho-atlas :is(a,button):focus-visible { outline: 2px solid #333; outline-offset: 4px; border-radius: 2px; }
+#giho-atlas .atlas { max-width: 1660px; margin: auto; padding: clamp(16px, 3.7cqw, 56px); }
+#giho-atlas .mast { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: clamp(14px,2cqw,28px); border-bottom: 1px solid #202020; }
+#giho-atlas h1 { font-size: clamp(36px, 5.3cqw, 78px); line-height: 1; font-weight: 590; letter-spacing: -.068em; }
+#giho-atlas nav { display: flex; gap: clamp(10px,2.1cqw,32px); }
+#giho-atlas nav button {
+  display: inline-flex; gap: 7px; align-items: center; min-height: 42px; padding: 3px 1px;
+  color: #626262; border-bottom: 1px solid transparent; font-size: clamp(14px,1.25cqw,18px);
+}
+#giho-atlas nav button[aria-pressed=true] { border-bottom-color: currentColor; color: #111; }
+#giho-atlas .nav-icon { display: inline-flex; width: 21px; height: 21px; }
+#giho-atlas :is(.nav-icon,.atlas-bulb) svg { display: block; width: 100%; height: 100%; }
+#giho-atlas .map-field { --mark: clamp(22px,2.2cqw,32px); position: relative; display: block; isolation: isolate; width: 100%; min-height: calc(clamp(440px,43cqw,620px) * var(--map-scale, 1)); }
+#giho-atlas .edges { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#giho-atlas .edges path { fill: none; stroke: #aaa; stroke-width: 1.05; vector-effect: non-scaling-stroke; }
+#giho-atlas .edges [data-kind=revisited] { stroke-dasharray: 4 5; }
+#giho-atlas .edges [data-emphasis=active] { stroke: #333; stroke-width: 1.35; }
+#giho-atlas .edges [data-emphasis=quiet] { stroke: #ddd; }
+#giho-atlas .work-node {
+  position: absolute; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 7px;
+  width: max-content; max-width: 21%; transform: translate(calc(var(--mark) / -2),calc(var(--mark) / -2));
+}
+#giho-atlas .work-node.above { flex-direction: column-reverse; transform: translate(calc(var(--mark) / -2),calc(-100% + var(--mark) / 2)); }
+#giho-atlas .work-node[data-muted=true] { opacity: .6; }
+#giho-atlas .work-mark { display: inline-grid; place-items: center; height: var(--mark,28px); width: var(--mark,28px); flex: none; background: #fff; border-radius: 50%; }
+#giho-atlas .work-mark img { display: block; height: 100%; width: 100%; }
+#giho-atlas .published-dot { width: 42%; height: 42%; border-radius: 50%; background: #171717; }
+#giho-atlas .node-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; max-width: 100%; }
+#giho-atlas .work-title { max-width: 100%; background: #fff; line-height: 1.12; font-size: clamp(18px,2.0cqw,29px); font-weight: 580; letter-spacing: -.044em; overflow-wrap: break-word; }
+#giho-atlas .work-node:is(:hover,[aria-pressed=true]) .work-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .17em; }
+#giho-atlas .byline, #giho-atlas :is(.persona,.idea-count) { display: inline-flex; align-items: center; }
+#giho-atlas .byline { flex-wrap: wrap; gap: 2px 10px; color: #4d4d4d; font-size: clamp(12px,1.02cqw,15px); line-height: 1.28; }
+#giho-atlas .work-node .byline { background: white; }
+#giho-atlas .persona { gap: 4px; color: #292929; }
+#giho-atlas .persona img { width: 18px; height: 18px; image-rendering: pixelated; }
+#giho-atlas .idea-count { gap: 3px; font-variant-numeric: tabular-nums; }
+#giho-atlas .atlas-bulb { display: inline-block; width: 16px; height: 16px; }
+#giho-atlas .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 20px; padding: 12px 0 24px; color: #505050; font-size: 13px; }
+#giho-atlas .legend span { display: inline-flex; align-items: center; gap: 7px; }
+#giho-atlas :is(.legend,.related) i { display: inline-block; width: 28px; flex: none; border-top: 1px solid #777; }
+#giho-atlas :is(.legend,.related) i.dashes { border-top-style: dashed; }
+#giho-atlas .reader { position: relative; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); column-gap: clamp(26px,6cqw,90px); border-top: 1px solid #282828; padding: 32px 0 24px; }
+#giho-atlas .close-reader { position: absolute; right: 0; top: 7px; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; font-size: 13px; }
+#giho-atlas .close-reader span { font-size: 20px; font-weight: 350; }
+#giho-atlas .reading h2 { max-width: 20ch; font-size: clamp(30px,4.1cqw,56px); font-weight: 570; line-height: 1.08; letter-spacing: -.05em; overflow-wrap: anywhere; }
+#giho-atlas .reading .byline { margin: 12px 0 16px; }
+#giho-atlas .reading p { max-width: 47ch; margin: 0 0 16px; color: #353535; font-size: clamp(15px,1.3cqw,19px); }
+#giho-atlas .reading a { color: #141414; font-size: 15px; text-underline-offset: 3px; }
+#giho-atlas .reading button.persona { min-height: 26px; }
+#giho-atlas .reading button.persona:hover { text-decoration: underline; text-underline-offset: 3px; }
+#giho-atlas [hidden] { display: none !important; }
+#giho-atlas .context { padding-top: 20px; min-width: 0; }
+#giho-atlas .context h3 { display: flex; align-items: center; gap: 7px; margin-bottom: 12px; font-size: clamp(18px,1.7cqw,25px); font-weight: 550; letter-spacing: -.032em; }
+#giho-atlas .context h3 .atlas-bulb { width: 23px; height: 23px; }
+#giho-atlas .context section + section { margin-top: 28px; }
+#giho-atlas .context li { border-top: 1px solid #ddd; }
+#giho-atlas .ideas li { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.85fr); align-items: baseline; gap: 12px; padding: 11px 0; line-height: 1.33; font-weight: 500; }
+#giho-atlas .ideas .material { color: #535353; font-weight: 400; }
+#giho-atlas .related button { display: flex; width: 100%; align-items: baseline; gap: 11px; padding: 10px 0; }
+#giho-atlas .related i { align-self: flex-start; margin-top: .7em; }
+#giho-atlas .related strong, #giho-atlas .related small { display: block; }
+#giho-atlas .related strong { font-weight: 520; }
+#giho-atlas .related small { color: #5a5a5a; font-size: 14px; }
+#giho-atlas .related button:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+#giho-atlas .index { margin: 12px 0 28px; }
+#giho-atlas .index > button { display: grid; width: 100%; grid-template-columns: 30px minmax(0,1fr) minmax(165px,32%); align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid #ddd; }
+#giho-atlas .index > button:is(:hover,[aria-pressed=true]) .index-title { text-decoration: underline; text-underline-offset: 3px; }
+#giho-atlas .index-title { font-size: clamp(17px,2cqw,24px); font-weight: 530; letter-spacing: -.035em; }
+#giho-atlas .index-title small { display: block; margin-top: 3px; font-size: 13px; color: #5c5c5c; font-weight: 400; letter-spacing: normal; }
+@keyframes atlas-orb-breathe { 50% { opacity: .64; transform: scale(.93); } }
+@media (prefers-reduced-motion: no-preference) {
+  #giho-atlas .edges path { transition: stroke .18s, stroke-width .18s; }
+  #giho-atlas .work-node { transition: opacity .18s; }
+  #giho-atlas .work-node .work-mark img { animation: atlas-orb-breathe 3.6s ease-in-out infinite; }
+}
+@container (max-width: 760px) {
+  #giho-atlas .map-field { display: flex; flex-direction: column; gap: 22px; aspect-ratio: auto !important; min-height: 0; padding: 25px 0; }
+  #giho-atlas .work-node, #giho-atlas .work-node.above {
+    position: relative; left: auto !important; top: auto !important; transform: none; display: grid;
+    grid-template-columns: var(--mark) minmax(0,1fr); gap: 10px; align-items: start;
+    max-width: none; width: auto; margin-left: clamp(30px,8cqw,54px);
+  }
+  #giho-atlas .work-title { font-size: 20px; }
+  #giho-atlas .reader { grid-template-columns: 1fr; padding: 33px 0 18px; }
+  #giho-atlas .reading h2 { max-width: 90%; }
+  #giho-atlas .context { padding-top: 14px; }
+}
+@container (max-width: 450px) {
+  #giho-atlas .atlas { padding: 16px; }
+  #giho-atlas nav { gap: 10px; }
+  #giho-atlas nav button { gap: 4px; }
+  #giho-atlas .nav-icon { width: 17px; height: 17px; }
+  #giho-atlas .legend { gap: 5px 12px; font-size: 12px; }
+  #giho-atlas .legend i { width: 20px; }
+  #giho-atlas .ideas li { grid-template-columns: 1fr; gap: 3px; }
+  #giho-atlas .index > button { grid-template-columns: 24px minmax(0,1fr); row-gap: 6px; }
+  #giho-atlas .index > button > .byline { grid-column: 2; }
+}
