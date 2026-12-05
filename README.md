@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-`npm test`는 콘텐츠와 연결 관계, 역할별 아바타와 상태별 오브를 검증합니다. `npm run build`는 타입 검사를 거쳐 정적 사이트를 `dist/`에 만들고, `npm run preview`는 그 결과를 엽니다.
+`npm test`는 콘텐츠와 연결 관계, 역할별 아바타와 상태별 오브를 검증합니다. Chrome이 설치되어 있으면 인덱스의 마우스·키보드 조작과 동작 줄이기 설정도 화면을 띄우지 않고 검사합니다. `npm run build`는 타입 검사를 거쳐 정적 사이트를 `dist/`에 만들고, `npm run preview`는 그 결과를 엽니다.
 
 ## 작업 추가
 
@@ -49,7 +49,7 @@ ideas:
 
 역할과 상태는 Markdown의 `role`, `state`로 지정합니다. Researcher는 Bot Avatars의 `flower`에 둥근 안경을 쓰고, Solutions Architect는 `mech`로 표시됩니다. Thinking Orbs는 Thinking에 `breathing`, Researching에 `searching`, Writing에 `composing`, Designing에 `connecting`, Building에 `working`을 사용합니다. Completed와 Published는 검은 점입니다.
 
-Map과 Index 버튼은 Hairline의 `branches`와 `riffle`을 사용합니다. GSAP은 지도 연결선과 상세 패널의 전환을 맡습니다.
+Map과 Index 버튼은 Hairline의 `branches`와 `riffle`을, Ideas 아이콘은 `exploded`를 사용합니다. 지도 노드와 인덱스 행은 마우스를 올리거나 키보드로 포커스하거나 선택하면 역할 아바타가 반응합니다. GSAP은 지도 연결선 강조와 Map·Index·상세 패널의 진입 전환을 맡습니다.
 
 ## 배포
 

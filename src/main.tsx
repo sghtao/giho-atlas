@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import catalog from 'virtual:atlas-catalog'
 import type { Work } from './model'
-import { Byline, Mark } from './Marks'
+import { WorkIndex } from './WorkIndex'
 import { WorkMap } from './WorkMap'
 import { Reader } from './Reader'
 import { ViewButton, type View } from './ViewButton'
@@ -52,12 +52,7 @@ function App() {
     </nav></header>
     {state.view === 'map'
       ? <WorkMap catalog={catalog} selected={state.selected} onSelect={choose} />
-      : <section className="index" aria-label="Work index">{indexOrder.map(work =>
-        <button type="button" key={work.id} data-index-work={work.id} aria-pressed={selected?.id === work.id}
-          onClick={evt => choose(work, evt.currentTarget)}>
-          <Mark work={work}/><span className="index-title">{work.title}{work.date && <small>{work.date}</small>}</span>
-          <Byline work={work} count engaged={selected?.id === work.id} />
-        </button>)}</section>}
+      : <WorkIndex works={indexOrder} selected={state.selected} onSelect={choose} />}
     {selected && <Reader key={selected.id} work={selected} catalog={catalog} close={close} select={work => change(state.view, work.id)} />}
   </main>
 }

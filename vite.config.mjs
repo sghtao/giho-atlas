@@ -12,7 +12,8 @@ export default defineConfig({
     resolveId(id) { if (id === 'virtual:atlas-catalog') return moduleId },
     async load(id) {
       if (id !== moduleId) return
-      this.addWatchFile(base)
+      // The dev server watches this directory itself; adding it here creates a browser import of a directory.
+      if (this.environment.config.command === 'build') this.addWatchFile(base)
       return 'export default ' + JSON.stringify(await loadCatalog(base))
     },
     configureServer(server) {

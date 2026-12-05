@@ -1,7 +1,9 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { gsap } from 'gsap'
 import type { Catalog, Connection, Work } from './model'
 import { Byline, Mark } from './Marks'
+import { useItemPreview } from './useItemPreview'
+import { usePanelEntrance } from './motion'
 
 type Point = { x: number; y: number }
 
@@ -28,9 +30,9 @@ export function WorkMap({ catalog, selected, onSelect }: {
   catalog: Catalog; selected: string | null; onSelect: (w: Work, el: HTMLElement) => void
 }) {
   const field = useRef<HTMLDivElement>(null)
-  const [hovered, setHovered] = useState<string | null>(null)
-  const [focused, setFocused] = useState<string | null>(null)
-  const emphasis = selected ?? hovered ?? focused
+  const { previewed, previewProps } = useItemPreview()
+  const panel = usePanelEntrance()
+  const emphasis = selected ?? previewed
   useLayoutEffect(() => {
     const el = field.current!
     let alive = true
@@ -86,7 +88,7 @@ export function WorkMap({ catalog, selected, onSelect }: {
   for (const edge of catalog.connections) if (selected && connected(edge, selected)) {
     adjacent.add(edge.from); adjacent.add(edge.to)
   }
-  return <section aria-label="Map of connected work" className="work-map">
+  return <section ref={panel} aria-label="Map of connected work" className="work-map">
     <div className="map-field" ref={field} style={{ aspectRatio: catalog.width + '/' + catalog.height,
       '--map-scale': catalog.height / 650 } as CSSProperties}>
       <svg className="edges" aria-hidden="true">{catalog.connections.map(link =>
@@ -97,11 +99,10 @@ export function WorkMap({ catalog, selected, onSelect }: {
           data-muted={!!selected && !adjacent.has(work.id)} aria-pressed={selected === work.id}
           aria-label={[work.title, work.role, work.state, work.ideas.length ? work.ideas.length + ' ideas' : ''].filter(Boolean).join(', ')}
           style={{ left: 100 * work.anchor[0] / catalog.width + '%', top: 100 * work.anchor[1] / catalog.height + '%' }}
-          onPointerEnter={event => { if (event.pointerType !== 'touch') setHovered(work.id) }} onPointerLeave={() => setHovered(null)}
-          onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setFocused(work.id) }} onBlur={() => setFocused(null)}
+          {...previewProps(work.id)}
           onClick={event => onSelect(work, event.currentTarget)}>
           <Mark work={work} />
-          <span className="node-copy"><span className="work-title">{work.title}</span><Byline work={work} count engaged={work.id === emphasis} /></span>
+          <span className="node-copy"><span className="work-title">{work.title}</span><Byline work={work} count engaged={selected === work.id || previewed === work.id} /></span>
         </button>)}
     </div>
     <div className="legend"><span><i />Series or next step</span><span><i className="dashes" />Revisited in an essay</span></div>

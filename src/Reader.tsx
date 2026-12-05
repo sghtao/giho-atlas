@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { gsap } from 'gsap'
+import { useState } from 'react'
 import type { Catalog, Work } from './model'
-import { Bulb, Byline } from './Marks'
+import { IdeasIcon, Byline } from './Marks'
 import { connected } from './WorkMap'
+import { usePanelEntrance } from './motion'
 
 function sourceLabel(url: string) {
   const host = new URL(url).hostname.toLowerCase().replace(/^www\./, '')
@@ -15,15 +15,8 @@ function sourceLabel(url: string) {
 export function Reader({ work, catalog, select, close }: {
   work: Work; catalog: Catalog; select: (work: Work) => void; close: () => void
 }) {
-  const box = useRef<HTMLElement>(null)
+  const box = usePanelEntrance()
   const [roleOpen, setRoleOpen] = useState(false)
-  useLayoutEffect(() => {
-    const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.fromTo(box.current, { y: 5, opacity: .62 }, { y: 0, opacity: 1, duration: .22, ease: 'power2.out', clearProps: 'transform,opacity' })
-    })
-    return () => media.revert()
-  }, [work.id])
   const links = catalog.connections.filter(link => connected(link, work.id))
   return <section ref={box} className="reader" id="work-reader" aria-label={work.title + ' details'}
     onKeyDown={event => {
@@ -45,7 +38,7 @@ export function Reader({ work, catalog, select, close }: {
     </div>
     <div className="context">
       {work.ideas.length > 0 && <section className="ideas" aria-labelledby="ideas-title">
-        <h3 id="ideas-title"><Bulb /> Ideas</h3>
+        <h3 id="ideas-title"><IdeasIcon /> Ideas</h3>
         <ul>{work.ideas.map(idea => <li key={idea.id} data-idea={idea.id}>
           <span>{idea.title}</span>{idea.focus && <span className="material">{idea.focus}</span>}
         </li>)}</ul>
