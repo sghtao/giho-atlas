@@ -4,8 +4,11 @@ export type Idea = { id: string; title: string; focus: string }
 export type Work = {
   id: string
   title: string
+  displayTitle: string
+  workspace: boolean
+  indexOrder?: number
   originalTitle: string
-  role: Role
+  role?: Role
   state: WorkState
   date: string
   url: string

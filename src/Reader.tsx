@@ -29,6 +29,7 @@ export function Reader({ work, catalog, select, close }: {
     <button type="button" className="close-reader" onClick={close}>Close <span aria-hidden="true">×</span></button>
     <div className="reading">
       <h2 lang={work.originalTitle ? 'ko' : 'en'}>{work.originalTitle || work.title}</h2>
+      {work.date && <time dateTime={work.date}>{work.date}</time>}
       <Byline work={work} roleDisclosure={{ open: roleOpen, toggle: () => setRoleOpen(!roleOpen) }} />
       <p id="atlas-role-note" hidden={!roleOpen}>{work.role === 'Researcher'
         ? 'I compare primary sources and explain how a payment works.'

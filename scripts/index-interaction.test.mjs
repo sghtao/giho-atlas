@@ -14,7 +14,7 @@ async function frameChanges(canvas) {
   })
 }
 
-test('Index avatars respond to the whole row, keyboard focus and live motion preferences', async t => {
+async function openAtlas(t, options) {
   let browser
   try {
     browser = await chromium.launch({
@@ -24,7 +24,8 @@ test('Index avatars respond to the whole row, keyboard focus and live motion pre
     })
   } catch (error) {
     if (/distribution 'chrome' is not found/i.test(error.message)) {
-      return t.skip('The interaction test uses an installed Chrome.')
+      t.skip('The interaction test uses an installed Chrome.')
+      return
     }
     throw error
   }
@@ -35,12 +36,19 @@ test('Index avatars respond to the whole row, keyboard focus and live motion pre
   })
   t.after(() => server.close())
   await server.listen()
-  const page = await browser.newPage({ reducedMotion: 'no-preference' })
+  const page = await browser.newPage(options)
   const errors = []
   page.on('pageerror', err => errors.push(err.message))
   const origin = 'http://127.0.0.1:' + server.httpServer.address().port
   await page.route(/^https?:/, route =>
     new URL(route.request().url()).origin === origin ? route.continue() : route.abort())
+  return { page, origin, errors }
+}
+
+test('Index avatars respond to the whole row, keyboard focus and live motion preferences', async t => {
+  const atlas = await openAtlas(t, { reducedMotion: 'no-preference' })
+  if (!atlas) return
+  const { page, origin, errors } = atlas
   await page.goto(origin + '/?view=index')
 
   const row = page.locator('[data-index-work]').first()
@@ -63,5 +71,55 @@ test('Index avatars respond to the whole row, keyboard focus and live motion pre
   assert.equal(await frameChanges(bot), false, 'a visible avatar rests when motion is reduced')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   assert.equal(await frameChanges(bot), true, 'the same avatar resumes without reloading')
+  assert.deepEqual(errors, [])
+})
+
+test('the project opens from both views and preserves the selected stage on reload and back', async t => {
+  const atlas = await openAtlas(t, { viewport: { width: 1440, height: 940 }, reducedMotion: 'reduce' })
+  if (!atlas) return
+  const { page, origin, errors } = atlas
+  const title = 'From Custody to OTC Brokerage for Corporate Clients'
+  const currentHeading = () => page.locator('#workspace-heading').innerText()
+  await page.goto(origin)
+  const parking = page.locator('[data-work="shared-parking"]')
+  await parking.click()
+  const focused = await page.locator('.edges [data-emphasis="active"]').evaluateAll(paths =>
+    paths.map(path => [path.dataset.from, path.dataset.to, path.dataset.kind]).sort())
+  assert.deepEqual(focused, [['shared-parking', 'hangang', 'revisited'], ['subsidy', 'shared-parking', 'sequence']])
+  await page.getByRole('button', { name: '전체 지도 보기' }).click()
+  const project = page.locator('[data-work="custody-otc"]')
+  assert.equal(await project.locator('canvas').count(), 1)
+  await project.click()
+  assert.equal((await currentHeading()).replace(/\s+/g, ' '), title)
+  await page.getByRole('link', { name: '리서치', exact: true }).click()
+  await page.getByText('아직 등록된 기록이 없습니다.').waitFor()
+  for (const [slug, label] of [['research', '리서치'], ['design', '설계'], ['implementation', '구현']]) {
+    if (slug !== 'research') await page.getByRole('link', { name: label, exact: true }).click()
+    assert.equal(await currentHeading(), label)
+    const template = page.getByRole('link', { name: '기록 서식 보기' })
+    assert.equal(new URL(await template.getAttribute('href')).searchParams.get('stage'), slug)
+    await template.click()
+    assert.equal(new URL(page.url()).searchParams.get('record'), 'template')
+    await page.reload()
+    assert.equal(await currentHeading(), '기록 제목')
+    assert.deepEqual(await page.locator('.record-columns h3').allTextContents(), ['본문', '자료·산출물', '연결된 기록'])
+    await page.getByRole('link', { name: '기록 목록' }).click()
+    assert.equal(await currentHeading(), label)
+  }
+  await page.getByRole('link', { name: '지도', exact: true }).click()
+  await project.waitFor()
+  assert.equal(await project.evaluate(node => node === document.activeElement), true)
+  await page.getByRole('button', { name: 'Index', exact: true }).click()
+  await page.setViewportSize({ width: 390, height: 844 })
+  const row = page.locator('[data-index-work="custody-otc"]')
+  assert.equal(await row.locator('.index-title').textContent(), title)
+  await row.click()
+  await page.getByRole('link', { name: '설계', exact: true }).click()
+  await page.goBack()
+  await page.getByRole('link', { name: '인덱스' }).click()
+  assert.equal(await row.evaluate(node => node === document.activeElement), true)
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+  await page.goto(origin + '/?work=custody-otc&stage=invalid&record=template')
+  assert.equal((await currentHeading()).replace(/\s+/g, ' '), title)
   assert.deepEqual(errors, [])
 })

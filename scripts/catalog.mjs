@@ -5,7 +5,7 @@ import { parse } from 'yaml'
 const states = new Set(['Thinking', 'Researching', 'Writing', 'Designing', 'Building', 'Completed', 'Published'])
 const roles = new Set(['Researcher', 'Solutions Architect'])
 const mapWidth = 1440
-const mapHeight = 650
+const mapHeight = 800
 
 function insist(ok, message) {
   if (!ok) throw new Error(message)
@@ -22,7 +22,11 @@ export function readWork(source, filename) {
   insist(item && typeof item === 'object' && !Array.isArray(item), filename + ': expected work metadata')
   const id = item.id ?? path.basename(filename, '.md')
   insist(nonempty(id) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id), filename + ': invalid work id')
-  insist(nonempty(item.title) && roles.has(item.role) && states.has(item.state), filename + ': invalid title, role, or state')
+  const workspace = item.workspace === true
+  if (item.index_order != null) insist(Number.isSafeInteger(item.index_order) && item.index_order > 0, filename + ': expected a positive index order')
+  if (item.workspace != null) insist(typeof item.workspace === 'boolean', filename + ': workspace must be a boolean')
+  const validRole = roles.has(item.role) || (workspace && item.role == null)
+  insist(nonempty(item.title) && validRole && states.has(item.state), filename + ': invalid title, role, or state')
   if (item.state === 'Published') insist(nonempty(item.url), filename + ': missing source URL')
   if (item.url != null) insist(nonempty(item.url) && URL.canParse(item.url) && new URL(item.url).protocol === 'https:', filename + ': expected an HTTPS source URL')
   if (item.original_title != null) insist(nonempty(item.original_title), filename + ': invalid original title')
@@ -50,8 +54,9 @@ export function readWork(source, filename) {
     insist(link && typeof link === 'object' && (('from' in link) !== ('to' in link)), filename + ': specify one end of the connection (from or to)')
     return { from: link.from ?? id, to: link.to ?? id, kind: link.kind ?? 'sequence', reason: link.reason }
   })
-  return { id, title: item.title, originalTitle: item.original_title ?? '', date: item.published_at ?? '', connections,
-    url: item.url ?? '', role: item.role, state: item.state, anchor: item.anchor,
+  const displayTitle = item.title.trim()
+  return { id, title: displayTitle.replace(/\s+/g, ' '), displayTitle, workspace, originalTitle: item.original_title ?? '', date: item.published_at ?? '', connections,
+    url: item.url ?? '', role: item.role, state: item.state, anchor: item.anchor, indexOrder: item.index_order,
     side: item.label_side ?? 'below', ideas, summary: source.slice(front[0].length).trim() }
 }
 

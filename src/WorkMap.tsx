@@ -26,8 +26,8 @@ export function connected(link: Connection, id: string) {
   return link.from === id || link.to === id
 }
 
-export function WorkMap({ catalog, selected, onSelect }: {
-  catalog: Catalog; selected: string | null; onSelect: (w: Work, el: HTMLElement) => void
+export function WorkMap({ catalog, selected, onSelect, onReset }: {
+  catalog: Catalog; selected: string | null; onSelect: (w: Work, el: HTMLElement) => void; onReset: () => void
 }) {
   const field = useRef<HTMLDivElement>(null)
   const { previewed, previewProps } = useItemPreview()
@@ -90,21 +90,24 @@ export function WorkMap({ catalog, selected, onSelect }: {
   }
   return <section ref={panel} aria-label="Map of connected work" className="work-map">
     <div className="map-field" ref={field} style={{ aspectRatio: catalog.width + '/' + catalog.height,
-      '--map-scale': catalog.height / 650 } as CSSProperties}>
+      '--map-scale': catalog.height / 800 } as CSSProperties}>
       <svg className="edges" aria-hidden="true">{catalog.connections.map(link =>
         <path key={[link.from, link.to, link.kind].join('/')} data-from={link.from} data-to={link.to} data-kind={link.kind}
           data-emphasis={emphasis ? (connected(link, emphasis) ? 'active' : 'quiet') : 'default'} />)}</svg>
       {[...catalog.works].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.id.localeCompare(b.id)).map(work =>
         <button key={work.id} type="button" className={'work-node ' + work.side} data-work={work.id}
-          data-muted={!!selected && !adjacent.has(work.id)} aria-pressed={selected === work.id}
+          data-workspace={work.workspace || undefined} data-muted={!!selected && !adjacent.has(work.id)}
+          aria-pressed={work.workspace ? undefined : selected === work.id}
           aria-label={[work.title, work.role, work.state, work.ideas.length ? work.ideas.length + ' ideas' : ''].filter(Boolean).join(', ')}
           style={{ left: 100 * work.anchor[0] / catalog.width + '%', top: 100 * work.anchor[1] / catalog.height + '%' }}
           {...previewProps(work.id)}
           onClick={event => onSelect(work, event.currentTarget)}>
           <Mark work={work} />
-          <span className="node-copy"><span className="work-title">{work.title}</span><Byline work={work} count engaged={selected === work.id || previewed === work.id} /></span>
+          <span className="node-copy"><span className="work-title">{work.displayTitle}</span>
+            {work.role && <Byline work={work} count engaged={selected === work.id || previewed === work.id} />}</span>
         </button>)}
     </div>
-    <div className="legend"><span><i />Series or next step</span><span><i className="dashes" />Revisited in an essay</span></div>
+    <div className="legend"><span><i />Series or next step</span><span><i className="dashes" />Revisited in later work</span>
+      {selected && <button type="button" className="reset-map" lang="ko" onClick={onReset}>전체 지도 보기</button>}</div>
   </section>
 }

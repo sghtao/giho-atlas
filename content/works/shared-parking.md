@@ -1,9 +1,12 @@
 ---
-title: "Shared Parking Payments"
+index_order: 6
+title: |-
+  Shared Parking
+  Payments
 original_title: "공유주차 예금토큰 지급·결제 설계"
 role: Solutions Architect
 state: Completed
-anchor: [948, 224]
+anchor: [1159, 318]
 label_side: below
 connections:
   - from: subsidy

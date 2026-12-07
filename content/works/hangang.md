@@ -1,9 +1,10 @@
 ---
+index_order: 7
 id: hangang
 title: "Project Hangang"
 role: Researcher
 state: Thinking
-anchor: [1180,407]
+anchor: [868, 462]
 label_side: below
 ---
 
