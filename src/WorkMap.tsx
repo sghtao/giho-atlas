@@ -14,7 +14,7 @@ export function WorkMap({ catalog, selected, onSelect, onReset, memory }: {
   const field = useRef<HTMLDivElement>(null)
   const { previewed, previewProps } = useItemPreview()
   const panel = usePanelEntrance()
-  const surface = new URLSearchParams(window.location.search).get('surface') === 'flat' ? 'flat' : 'convex'
+  const surface = new URLSearchParams(window.location.search).get('surface') === 'convex' ? 'convex' : 'flat'
   const [unfolded, setUnfolded] = useState(memory.unfolded)
   const camera = useMapSurface(field, catalog, memory, unfolded, surface)
   const emphasis = selected ?? previewed

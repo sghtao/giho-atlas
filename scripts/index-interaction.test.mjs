@@ -148,7 +148,7 @@ test('dragging a work moves its curved edge, while a click follows its relations
   const atlas = await openAtlas(t, { viewport: { width: 1440, height: 940 }, reducedMotion: 'reduce' })
   if (!atlas) return
   const { page, origin, errors } = atlas
-  await page.goto(origin)
+  await page.goto(origin + '/?surface=convex')
   const node = page.locator('[data-work="t-layer"][data-front=true]')
   const edge = page.locator('.edges [data-from="t-layer"][data-to="custody-otc"]')
   await node.waitFor()
@@ -185,7 +185,7 @@ test('the mobile map pans by touch and keyboard and opens the Korea–Japan rese
   if (!atlas) return
   const { page, origin, errors } = atlas
   await page.goto(origin)
-  const field = page.locator('[data-surface=convex]')
+  const field = page.locator('[data-surface=flat]')
   const source = page.locator('[data-work="digital-assets"]')
   await page.locator('[data-work="digital-assets"][data-front=true]').waitFor()
   const getTransform = () => source.evaluate(b => b.style.transform)
@@ -242,7 +242,7 @@ test('the Korea–Japan connection stays shallow and clears the deposit-token ca
   for (const width of [1440, 320]) {
     await page.setViewportSize({ width, height: 860 })
     for (const flat of [false, true]) {
-      await page.goto(flat ? origin + '/?surface=flat' : origin)
+      await page.goto(origin + (flat ? '/?surface=flat' : '/?surface=convex'))
       await subsidy.focus()
       await page.locator('[data-work="subsidy"][data-label="true"]').waitFor()
       await checkRoute(flat)
@@ -252,11 +252,11 @@ test('the Korea–Japan connection stays shallow and clears the deposit-token ca
   }
 })
 
-test('dragging the flat map translates distant works by the same distance', async t => {
+test('the default map is flat and dragging translates distant works by the same distance', async t => {
   const atlas = await openAtlas(t, { viewport: { width: 1440, height: 940 }, reducedMotion: 'reduce' })
   if (!atlas) return
   const { page, origin } = atlas
-  await page.goto(origin + '/?surface=flat')
+  await page.goto(origin)
   const field = page.locator('[data-surface=flat]')
   await field.locator('[data-work="digital-assets"][data-label=true]').waitFor()
   const transforms = () => field.locator('[data-work]').evaluateAll(nodes => nodes.map(el => {
@@ -277,7 +277,7 @@ test('dragging the flat map translates distant works by the same distance', asyn
   }
 })
 
-test('visible map labels keep their proportions both at rest and during a drag', async t => {
+test('visible labels in the convex comparison keep their proportions at rest and during a drag', async t => {
   const atlas = await openAtlas(t, { reducedMotion: 'no-preference' })
   if (!atlas) return
   const { page, origin } = atlas
@@ -307,7 +307,7 @@ test('visible map labels keep their proportions both at rest and during a drag',
   }
   for (const viewport of [{ width: 1440, height: 940 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport)
-    await page.goto(origin)
+    await page.goto(origin + '/?surface=convex')
     await page.locator('[data-work="digital-assets"][data-label=true]').waitFor()
     await checkType()
     const box = await field.boundingBox()
