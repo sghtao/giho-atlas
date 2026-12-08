@@ -9,7 +9,6 @@ label_offset: 112
 label_side: above
 connections:
   - to: custody-otc
-    controls: [[163, 917], [161, 1027]]
     reason: T-Layer’s private order matching is the starting point for studying how a custodian could handle a corporate trade.
 ---
 

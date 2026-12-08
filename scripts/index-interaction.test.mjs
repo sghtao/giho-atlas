@@ -213,6 +213,43 @@ test('the mobile map pans by touch and keyboard and opens the Korea–Japan rese
   assert.deepEqual(errors, [])
 })
 
+test('the Korea–Japan connection stays shallow and clears the deposit-token caption in both map views', async t => {
+  const atlas = await openAtlas(t, { reducedMotion: 'reduce' })
+  if (!atlas) return
+  const { page, origin } = atlas
+  const subsidy = page.locator('[data-work="subsidy"]')
+  const edge = page.locator('.edges [data-to="korea-japan-stablecoins"]')
+  async function checkRoute() {
+    const { bendRatio, crossesCaption } = await edge.evaluate(async path => {
+      await document.fonts.ready
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+      const caption = document.querySelector('[data-work="subsidy"] .node-copy').getBoundingClientRect()
+      const matrix = path.getScreenCTM(), length = path.getTotalLength()
+      const at = t => path.getPointAtLength(t * length).matrixTransform(matrix)
+      const start = at(0), end = at(1), dx = end.x - start.x, dy = end.y - start.y
+      const chord = Math.hypot(dx, dy)
+      let maxDistance = 0, crossesCaption = false
+      for (let i = 1; i < 100; i++) {
+        const p = at(i / 100)
+        maxDistance = Math.max(maxDistance, Math.abs(dx * (p.y - start.y) - dy * (p.x - start.x)) / chord)
+        if (p.x >= caption.left && p.x <= caption.right && p.y >= caption.top && p.y <= caption.bottom) crossesCaption = true
+      }
+      return { bendRatio: maxDistance / chord, crossesCaption }
+    })
+    assert.ok(bendRatio < .06, 'the long connection stays close to the line between its endpoints')
+    assert.equal(crossesCaption, false, 'the line clears the intervening work’s caption')
+  }
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 860 })
+    await page.goto(origin)
+    await subsidy.focus()
+    await page.locator('[data-work="subsidy"][data-label="true"]').waitFor()
+    await checkRoute()
+    await page.getByRole('button', { name: 'View full map' }).click()
+    await checkRoute()
+  }
+})
+
 test('visible map labels keep their proportions both at rest and during a drag', async t => {
   const atlas = await openAtlas(t, { reducedMotion: 'no-preference' })
   if (!atlas) return

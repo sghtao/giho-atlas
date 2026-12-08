@@ -11,6 +11,6 @@ label_offset: 36
 wide_label: true
 connections:
   - from: digital-assets
-    controls: [[1100, 170], [1570, -45]]
+    controls: [[1339, 341], [1700, 274]]
     reason: The essay asks when people choose stablecoins. The Korea–Japan study takes that question into cross-border payments.
 ---

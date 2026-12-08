@@ -150,7 +150,7 @@
   #giho-atlas .hairline-icon { pointer-events: none; }
 }
 @container (max-width: 900px) {
-  #giho-atlas .map-field[data-surface=convex] .node-copy { max-width: min(var(--node-width, 350px), 56cqw); }
+  #giho-atlas .map-field[data-surface=convex] .node-copy { max-width: clamp(204px, 56cqw, var(--node-width, 350px)); }
   #giho-atlas .map-field[data-surface=convex] .work-title { white-space: normal; }
   #giho-atlas .reader { grid-template-columns: 1fr; padding: 48px 0 18px; }
   #giho-atlas .close-reader { top: 4px; }

@@ -5,7 +5,7 @@ title: "Project Hangang"
 role: Researcher
 state: Thinking
 anchor: [1500, 835]
-label_offset: 50
+label_offset: 174
 label_side: below
 ---
 

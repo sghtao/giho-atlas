@@ -11,10 +11,9 @@ label_offset: 34
 label_side: below
 connections:
   - from: subsidy
-    controls: [[1657, 384], [1849, 464]]
     reason: The subsidy research informed how municipal grants could pay vendors in the shared parking project.
   - to: hangang
-    controls: [[1723, 609], [1611, 817]]
+    controls: [[1734, 634], [1625, 747]]
     kind: revisited
     reason: The shared parking design led me back to Project Hangang’s rules for transfers between banks.
 ---

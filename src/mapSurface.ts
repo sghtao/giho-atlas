@@ -25,8 +25,11 @@ export function createMapScene(catalog: Catalog) {
 
 function sampleCurve(start: Point, end: Point, edge: Connection): Point[] {
   const dx = end[0] - start[0], dy = end[1] - start[1]
+  // A new connection bows gently, with the same upper limit even across a large map.
+  const bend = Math.min(.022, 12 / Math.max(1, Math.hypot(dx, dy)))
   const [a, b] = edge.controls ?? [
-    [start[0] + dx * .4, start[1] + dy * .12], [end[0] - dx * .4, end[1] - dy * .12]
+    [start[0] + dx / 3 - dy * bend, start[1] + dy / 3 + dx * bend],
+    [end[0] - dx / 3 - dy * bend, end[1] - dy / 3 + dx * bend]
   ]
   const length = Math.hypot(a[0] - start[0], a[1] - start[1]) + Math.hypot(b[0] - a[0], b[1] - a[1])
     + Math.hypot(end[0] - b[0], end[1] - b[1])
