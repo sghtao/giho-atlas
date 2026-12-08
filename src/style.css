@@ -53,7 +53,7 @@
 }
 #giho-atlas .map-field .work-node:not([data-front]), #giho-atlas .map-field .work-node[data-front=false] { opacity: 0; pointer-events: none; }
 #giho-atlas .map-field[data-dragging], #giho-atlas .map-field[data-dragging] .work-node { cursor: grabbing; }
-#giho-atlas .work-node[data-label=false] .node-copy { visibility: hidden; }
+#giho-atlas .work-node[data-label=false] .node-copy { visibility: hidden; opacity: 0; pointer-events: none; }
 #giho-atlas .work-node:focus-visible { z-index: 2; }
 #giho-atlas .work-node[data-muted=true] { opacity: .4; }
 #giho-atlas .work-node[aria-pressed=true] .work-mark { outline: 1px solid #151515; outline-offset: 3px; }
@@ -143,6 +143,8 @@
 #giho-atlas .record-columns aside section + section { margin-top: clamp(62px,7cqw,106px); }
 @media (prefers-reduced-motion: no-preference) {
   #giho-atlas .work-node { transition: opacity .18s; }
+  #giho-atlas .map-field[data-surface=convex] .node-copy { transition: opacity .12s ease-out, visibility 0s; }
+  #giho-atlas .map-field[data-surface=convex] [data-label=false] .node-copy { transition-delay: 0s, .12s; }
 }
 @media (prefers-reduced-motion: reduce) {
   #giho-atlas .hairline-icon { pointer-events: none; }

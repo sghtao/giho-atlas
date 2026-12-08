@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { gsap } from 'gsap'
 import type { Catalog } from './model'
-import { clamp, createMapScene, intersects, labelBox, mapProjection, projectedPath, type Box, type Camera, type MapMemory } from './mapSurface'
+import { clamp, createMapScene, intersects, labelBox, mapProjection, nodeTransform, projectedPath, type Box, type Camera, type MapMemory } from './mapSurface'
 
 export function useMapSurface(field: RefObject<HTMLDivElement>, catalog: Catalog, memory: MapMemory, unfolded: boolean) {
   const controller = useRef<{ center: (at: Camera, animate?: boolean) => void } | null>(null)
@@ -29,7 +29,7 @@ export function useMapSurface(field: RefObject<HTMLDivElement>, catalog: Catalog
       paths.forEach((p, i) => p.setAttribute('d', projectedPath(scene.curves[i], surface.project)))
       const poses = nodes.map(n => {
         const p = surface.project(n.work.anchor)
-        n.element.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) matrix(' + [p.a, p.b, p.c, p.d, 0, 0].join(',') + ')'
+        n.element.style.transform = nodeTransform(p)
         n.element.dataset.front = String(p.front)
         const box = labelBox(p, -n.work.labelOffset, n.work.side === 'above' ? -22 - n.height : 22, n.width, n.height)
         const mark = labelBox(p, -10, -10, 20, 20)
@@ -42,8 +42,9 @@ export function useMapSurface(field: RefObject<HTMLDivElement>, catalog: Catalog
       const frame = { left: 0, top: 0, right: width, bottom: height }
       for (const n of poses.sort((a, b) => a.distance - b.distance)) {
         const visibleHeight = Math.min(n.box.bottom, height) - Math.max(n.box.top, 0)
+        const visibleWidth = Math.min(n.box.right, width) - Math.max(n.box.left, 0)
         const show = unfolded || (n.p.front && n.p.a > .34 && n.p.d > .34 && intersects(n.box, frame, 0)
-          && visibleHeight >= (n.box.bottom - n.box.top) * .60
+          && visibleHeight >= (n.box.bottom - n.box.top) * .60 && visibleWidth >= (n.box.right - n.box.left) * .35
           && !visible.some(other => n !== other && intersects(n.box, other.mark))
           && !occupied.some(other => intersects(n.box, other, 9)))
         n.element.dataset.label = String(show)

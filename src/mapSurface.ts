@@ -2,7 +2,10 @@ import type { Catalog, Connection, Point } from './model'
 
 export type Camera = { x: number; y: number }
 export type MapMemory = { camera?: Camera; unfolded: boolean }
-export type Pose = { x: number; y: number; a: number; b: number; c: number; d: number; front: boolean }
+export type Pose = {
+  x: number; y: number; a: number; b: number; c: number; d: number
+  perspectiveX: number; perspectiveY: number; front: boolean
+}
 export type Project = (point: Point) => Pose
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
@@ -42,27 +45,41 @@ export function mapProjection(width: number, height: number, scene: ReturnType<t
     const scale = Math.min(width / (scene.right - scene.left), height / (scene.bottom - scene.top))
     const mx = (scene.left + scene.right) / 2, my = (scene.top + scene.bottom) / 2
     const project: Project = ([x, y]) => ({ x: cx + (x - mx) * scale, y: height / 2 + (y - my) * scale,
-      a: scale, b: 0, c: 0, d: scale, front: true })
+      a: scale, b: 0, c: 0, d: scale, perspectiveX: 0, perspectiveY: 0, front: true })
     return { zoom: scale, project }
   }
 
   const unit = clamp(width / 1440, .82, 1.14)
-  const radius = Math.min(1250 * unit, Math.max(440, width * 1.12))
-  const distance = radius * 1.24
+  // Set the tilt at the farthest visible corner, so portrait and landscape have the same gentle arc.
+  const corner = Math.hypot(cx, height - cy)
+  const edgeTilt = 6 * Math.PI / 180
+  const distance = corner * 3.2
+  const radius = corner / (Math.sin(edgeTilt) - corner / distance * (1 - Math.cos(edgeTilt)))
   const zoom = unit * .70
   const project: Project = ([x, y]) => {
     const lon = (x - camera.x) * zoom / radius, lat = (y - camera.y) * zoom / radius
-    const sl = Math.sin(lon), cl = Math.cos(lon), st = Math.sin(lat), ct = Math.cos(lat)
-    const depth = cl * ct, px = radius * sl * ct, py = radius * st
-    const perspective = distance / (distance + radius * (1 - depth))
-    const k = perspective / distance, size = unit * perspective
-    // Project the two local tangent vectors too, so the lettering turns with its marker.
-    return { x: cx + perspective * px, y: cy + perspective * py,
-      a: size * ct * (cl - px * k * sl), b: size * (-py * k * sl * ct),
-      c: size * (-sl * st - px * k * cl * st), d: size * (ct - py * k * cl * st),
-      front: Math.abs(lon) < Math.PI / 2 && Math.abs(lat) < Math.PI / 2 && depth > radius / (distance + radius) }
+    const nx = Math.sin(lon) * Math.cos(lat), ny = Math.sin(lat), nz = Math.cos(lon) * Math.cos(lat)
+    const front = Math.abs(lon) < Math.PI / 2 && Math.abs(lat) < Math.PI / 2 && nz > radius / (distance + radius)
+    const eyeDepth = distance + radius * (1 - nz), scale = distance / eyeDepth
+    const px = radius * nx * scale, py = radius * ny * scale
+    if (!front) return { x: cx + px, y: cy + py, a: unit, b: 0, c: 0, d: unit, perspectiveX: 0, perspectiveY: 0, front }
+
+    // Rotate one rigid label plane from facing the viewer to the surface normal, with no added roll.
+    const turn = 1 / (1 + nz), size = unit * scale
+    const perspectiveX = unit * nx / eyeDepth, perspectiveY = unit * ny / eyeDepth
+    const cross = -size * nx * ny * turn
+    return { x: cx + px, y: cy + py, a: size * (1 - nx * nx * turn) - px * perspectiveX,
+      b: cross - py * perspectiveX, c: cross - px * perspectiveY,
+      d: size * (1 - ny * ny * turn) - py * perspectiveY, perspectiveX, perspectiveY, front }
   }
   return { zoom, project }
+}
+
+export function nodeTransform(p: Pose) {
+  const at = 'translate(' + p.x + 'px,' + p.y + 'px) '
+  if (!p.perspectiveX && !p.perspectiveY) return at + 'matrix(' + [p.a, p.b, p.c, p.d, 0, 0].join(',') + ')'
+  const plane = [p.a, p.b, 0, p.perspectiveX, p.c, p.d, 0, p.perspectiveY, 0, 0, 1, 0, 0, 0, 0, 1]
+  return at + 'matrix3d(' + plane.join(',') + ')'
 }
 
 export function projectedPath(points: Point[], project: Project) {
@@ -77,11 +94,15 @@ export function projectedPath(points: Point[], project: Project) {
 
 export type Box = { left: number; top: number; right: number; bottom: number }
 export function labelBox(p: Pose, x: number, y: number, width: number, height: number): Box {
-  const left = p.x + p.a * x + p.c * y, top = p.y + p.b * x + p.d * y
-  return { left: left + Math.min(0, p.a * width) + Math.min(0, p.c * height),
-    right: left + Math.max(0, p.a * width) + Math.max(0, p.c * height),
-    top: top + Math.min(0, p.b * width) + Math.min(0, p.d * height),
-    bottom: top + Math.max(0, p.b * width) + Math.max(0, p.d * height) }
+  const corners = [[x, y], [x + width, y], [x, y + height], [x + width, y + height]]
+  const box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }
+  for (const [u, v] of corners) {
+    const w = 1 + p.perspectiveX * u + p.perspectiveY * v
+    const sx = p.x + (p.a * u + p.c * v) / w, sy = p.y + (p.b * u + p.d * v) / w
+    box.left = Math.min(box.left, sx); box.right = Math.max(box.right, sx)
+    box.top = Math.min(box.top, sy); box.bottom = Math.max(box.bottom, sy)
+  }
+  return box
 }
 
 export function intersects(a: Box, b: Box, gap = 4) {

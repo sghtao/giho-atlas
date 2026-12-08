@@ -212,3 +212,49 @@ test('the mobile map pans by touch and keyboard and opens the Korea–Japan rese
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
   assert.deepEqual(errors, [])
 })
+
+test('visible map labels keep their proportions both at rest and during a drag', async t => {
+  const atlas = await openAtlas(t, { reducedMotion: 'no-preference' })
+  if (!atlas) return
+  const { page, origin } = atlas
+  const field = page.locator('[data-surface=convex]')
+  const checkType = async () => {
+    const labels = await field.evaluate(el => {
+      const frame = el.getBoundingClientRect()
+      return [...el.querySelectorAll('[data-front=true][data-label=true]')].flatMap(node => {
+        const mark = node.querySelector('.work-mark').getBoundingClientRect()
+        const x = (mark.left + mark.right) / 2, y = (mark.top + mark.bottom) / 2
+        if (x < frame.left || x > frame.right || y < frame.top || y > frame.bottom) return []
+        const transform = new DOMMatrix(getComputedStyle(node).transform)
+        const point = (u, v) => {
+          const p = transform.transformPoint(new DOMPoint(u, v))
+          return [p.x / p.w, p.y / p.w]
+        }
+        const [cx, cy] = point(0, 0), [rx, ry] = point(20, 0), [bx, by] = point(0, 20)
+        return [{ work: node.dataset.work, ratio: Math.hypot(rx - cx, ry - cy) / Math.hypot(bx - cx, by - cy),
+          baseline: Math.atan2(ry - cy, rx - cx) * 180 / Math.PI }]
+      })
+    })
+    assert.ok(labels.length > 0)
+    for (const { work, ratio, baseline } of labels) {
+      assert.ok(ratio > .94 && ratio < 1.06, work + ' is squeezed or stretched')
+      assert.ok(Math.abs(baseline) < 2, work + ' is leaning sideways')
+    }
+  }
+  for (const viewport of [{ width: 1440, height: 940 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport)
+    await page.goto(origin)
+    await page.locator('[data-work="digital-assets"][data-label=true]').waitFor()
+    await checkType()
+    const box = await field.boundingBox()
+    const x = box.x + box.width * .38, y = box.y + box.height * .51
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    for (const distance of [.12, .25]) {
+      await page.mouse.move(x + distance * box.width, y - 12, { steps: 4 })
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      await checkType()
+    }
+    await page.mouse.up()
+  }
+})
