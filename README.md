@@ -32,6 +32,8 @@ connections:
 
 `from`에는 이전 작업의 ID를, `to`에는 다음 작업의 ID를 씁니다. 둘 중 하나와 연결 이유를 함께 적습니다. 기본 연결은 실선이고, 앞선 작업을 다시 인용하는 관계에는 `kind: revisited`를 씁니다. 기존 연결 목록은 `content/connections.yml`에 있습니다. 새 파일의 위치를 생략하면 지도가 자동으로 확장됩니다.
 
+긴 제목은 `wide_label: true`로 데스크톱 지도에서 표시 폭을 넓힐 수 있습니다. 제목을 두 줄로 나눌 때는 `title: |-` 아래에 줄바꿈을 넣습니다.
+
 완료한 설계는 `state: Completed`로 기록하고, 포트폴리오 페이지가 생기면 `url`을 추가합니다. 발행한 글은 `state: Published`와 원문의 HTTPS `url`을 지정합니다. 발행일은 `published_at: "YYYY-MM-DD"`, 원래 제목은 `original_title`로 기록할 수 있습니다. 역할은 `Researcher` 또는 `Solutions Architect`이며 작업 단계는 Thinking, Researching, Writing, Designing, Building, Completed, Published 중에서 고릅니다.
 
 ## 프로젝트에 소재 추가

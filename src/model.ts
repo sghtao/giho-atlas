@@ -6,6 +6,7 @@ export type Work = {
   title: string
   displayTitle: string
   workspace: boolean
+  wideLabel: boolean
   indexOrder?: number
   originalTitle: string
   role?: Role

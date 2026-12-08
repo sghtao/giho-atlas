@@ -125,3 +125,21 @@ test('the project opens from both views and preserves the selected stage on relo
   assert.equal((await currentHeading()).replace(/\s+/g, ' '), title)
   assert.deepEqual(errors, [])
 })
+
+test('the Korea–Japan research node clears the other labels and markers on a compact desktop', async t => {
+  const atlas = await openAtlas(t, { viewport: { width: 901, height: 850 }, reducedMotion: 'reduce' })
+  if (!atlas) return
+  const { page, origin } = atlas
+  await page.goto(origin)
+  const topic = page.locator('[data-work="korea-japan-stablecoins"]')
+  const overlaps = await topic.evaluate(async work => {
+    await document.fonts.ready
+    const boxes = node => [...node.querySelectorAll('.work-mark, .node-copy')].map(el => el.getBoundingClientRect())
+    const topicBoxes = boxes(work)
+    const intersects = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+    return [...work.parentElement.querySelectorAll('.work-node')]
+      .filter(other => other !== work && boxes(other).some(b => topicBoxes.some(a => intersects(a, b))))
+      .map(other => other.dataset.work)
+  })
+  assert.deepEqual(overlaps, [])
+})

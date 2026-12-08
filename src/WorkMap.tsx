@@ -96,7 +96,7 @@ export function WorkMap({ catalog, selected, onSelect, onReset }: {
           data-emphasis={emphasis ? (connected(link, emphasis) ? 'active' : 'quiet') : 'default'} />)}</svg>
       {[...catalog.works].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.id.localeCompare(b.id)).map(work =>
         <button key={work.id} type="button" className={'work-node ' + work.side} data-work={work.id}
-          data-workspace={work.workspace || undefined} data-muted={!!selected && !adjacent.has(work.id)}
+          data-wide-label={work.wideLabel || undefined} data-muted={!!selected && !adjacent.has(work.id)}
           aria-pressed={work.workspace ? undefined : selected === work.id}
           aria-label={[work.title, work.role, work.state, work.ideas.length ? work.ideas.length + ' ideas' : ''].filter(Boolean).join(', ')}
           style={{ left: 100 * work.anchor[0] / catalog.width + '%', top: 100 * work.anchor[1] / catalog.height + '%' }}

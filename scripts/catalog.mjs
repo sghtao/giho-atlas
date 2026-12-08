@@ -36,6 +36,7 @@ export function readWork(source, filename) {
   }
   if (item.anchor) insist(Array.isArray(item.anchor) && item.anchor.length === 2 && item.anchor.every(Number.isFinite), filename + ': invalid map position')
   if (item.label_side) insist(['above', 'below'].includes(item.label_side), filename + ': invalid label side')
+  if (item.wide_label != null) insist(typeof item.wide_label === 'boolean', filename + ': wide_label must be a boolean')
   const rawIdeas = item.ideas ?? []
   insist(Array.isArray(rawIdeas), filename + ': ideas must be a list')
   const keys = new Set()
@@ -57,7 +58,7 @@ export function readWork(source, filename) {
   const displayTitle = item.title.trim()
   return { id, title: displayTitle.replace(/\s+/g, ' '), displayTitle, workspace, originalTitle: item.original_title ?? '', date: item.published_at ?? '', connections,
     url: item.url ?? '', role: item.role, state: item.state, anchor: item.anchor, indexOrder: item.index_order,
-    side: item.label_side ?? 'below', ideas, summary: source.slice(front[0].length).trim() }
+    side: item.label_side ?? 'below', wideLabel: item.wide_label ?? workspace, ideas, summary: source.slice(front[0].length).trim() }
 }
 
 function extendCuratedMap(works, connections) {

@@ -47,7 +47,7 @@
   width: max-content; max-width: 21%; transform: translate(calc(var(--mark) / -2),calc(var(--mark) / -2));
 }
 #giho-atlas .work-node.above { flex-direction: column-reverse; transform: translate(calc(var(--mark) / -2),calc(-100% + var(--mark) / 2)); }
-#giho-atlas .work-node[data-workspace] { max-width: 38%; }
+#giho-atlas .work-node[data-wide-label] { max-width: 38%; }
 #giho-atlas .work-node[data-muted=true] { opacity: .4; }
 #giho-atlas .work-node[aria-pressed=true] .work-mark { outline: 1px solid #151515; outline-offset: 3px; }
 #giho-atlas .work-mark { display: inline-grid; place-items: center; height: var(--mark,32px); width: var(--mark,32px); flex: none; background: #fff; border-radius: 50%; }
@@ -134,7 +134,7 @@
 }
 @container (max-width: 900px) {
   #giho-atlas .map-field { display: flex; flex-direction: column; gap: 22px; aspect-ratio: auto !important; min-height: 0; padding: 25px 0; }
-  #giho-atlas .work-node, #giho-atlas .work-node.above, #giho-atlas .work-node[data-workspace] {
+  #giho-atlas .work-node, #giho-atlas .work-node.above, #giho-atlas .work-node[data-wide-label] {
     position: relative; left: auto !important; top: auto !important; transform: none; display: grid;
     grid-template-columns: var(--mark) minmax(0,1fr); gap: 10px; align-items: start;
     max-width: none; width: auto; margin-left: clamp(30px,8cqw,54px);
