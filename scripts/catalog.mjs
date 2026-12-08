@@ -37,6 +37,7 @@ export function readWork(source, filename) {
   }
   if (item.anchor != null) insist(isPoint(item.anchor), filename + ': invalid map position')
   if (item.label_offset != null) insist(Number.isFinite(item.label_offset), filename + ': invalid label offset')
+  if (item.flat_label_offset != null) insist(isPoint(item.flat_label_offset), filename + ': invalid flat label offset')
   if (item.label_side) insist(['above', 'below'].includes(item.label_side), filename + ': invalid label side')
   if (item.wide_label != null) insist(typeof item.wide_label === 'boolean', filename + ': wide_label must be a boolean')
   const rawIdeas = item.ideas ?? []
@@ -62,6 +63,7 @@ export function readWork(source, filename) {
   return { id, title: displayTitle.replace(/\s+/g, ' '), displayTitle, workspace, originalTitle: item.original_title ?? '', date: item.published_at ?? '', connections,
     url: item.url ?? '', role: item.role, state: item.state, anchor: item.anchor, indexOrder: item.index_order,
     side: item.label_side ?? 'below', labelOffset: item.label_offset ?? 36, wideLabel: item.wide_label ?? workspace,
+    ...(item.flat_label_offset && { flatLabelOffset: item.flat_label_offset }),
     ideas, summary: source.slice(front[0].length).trim() }
 }
 

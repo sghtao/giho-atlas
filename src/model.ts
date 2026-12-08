@@ -17,6 +17,7 @@ export type Work = {
   summary: string
   anchor: Point
   labelOffset: number
+  flatLabelOffset?: Point
   side: 'above' | 'below'
   ideas: Idea[]
 }

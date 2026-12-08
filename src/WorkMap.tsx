@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { connected, type Catalog, type Work } from './model'
 import { Byline, Mark } from './Marks'
@@ -14,8 +14,9 @@ export function WorkMap({ catalog, selected, onSelect, onReset, memory }: {
   const field = useRef<HTMLDivElement>(null)
   const { previewed, previewProps } = useItemPreview()
   const panel = usePanelEntrance()
+  const surface = new URLSearchParams(window.location.search).get('surface') === 'flat' ? 'flat' : 'convex'
   const [unfolded, setUnfolded] = useState(memory.unfolded)
-  const camera = useMapSurface(field, catalog, memory, unfolded)
+  const camera = useMapSurface(field, catalog, memory, unfolded, surface)
   const emphasis = selected ?? previewed
   useLayoutEffect(() => {
     const work = catalog.works.find(w => w.id === selected)
@@ -50,7 +51,7 @@ export function WorkMap({ catalog, selected, onSelect, onReset, memory }: {
     setUnfolded(!unfolded)
   }
   return <section ref={panel} aria-label="Map of connected work" className="work-map">
-    <div className="map-field" ref={field} data-surface={unfolded ? 'unfolded' : 'convex'}
+    <div className="map-field" ref={field} data-surface={unfolded ? 'unfolded' : surface}
       role="group" aria-label={unfolded ? 'Unfolded map' : 'Draggable map'} tabIndex={0} aria-describedby="map-help">
       <span className="sr-only" id="map-help">Drag or use the arrow keys to move. Home returns to the starting point. Tab to a work and press Enter to open it.</span>
       <svg className="edges" aria-hidden="true">{catalog.connections.map(link =>
@@ -61,7 +62,7 @@ export function WorkMap({ catalog, selected, onSelect, onReset, memory }: {
           data-wide-label={work.wideLabel || undefined} data-muted={!!selected && !adjacent.has(work.id)}
           aria-pressed={work.workspace ? undefined : selected === work.id}
           aria-label={[work.title, work.role, work.state, work.ideas.length ? work.ideas.length + ' ideas' : ''].filter(Boolean).join(', ')}
-          style={{ '--label-offset': -work.labelOffset + 'px' } as CSSProperties} {...previewProps(work.id)}
+          {...previewProps(work.id)}
           onClick={event => onSelect(work, event.currentTarget)}>
           <Mark work={work} />
           <span className="node-copy"><span className="work-title">{work.displayTitle}</span>

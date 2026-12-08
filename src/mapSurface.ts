@@ -1,6 +1,7 @@
 import type { Catalog, Connection, Point } from './model'
 
 export type Camera = { x: number; y: number }
+export type ExploreSurface = 'convex' | 'flat'
 export type MapMemory = { camera?: Camera; unfolded: boolean }
 export type Pose = {
   x: number; y: number; a: number; b: number; c: number; d: number
@@ -9,18 +10,19 @@ export type Pose = {
 export type Project = (point: Point) => Pose
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
-export function createMapScene(catalog: Catalog) {
+export function createMapScene(catalog: Catalog, surface: ExploreSurface) {
   const works = new Map(catalog.works.map(work => [work.id, work]))
   const count = new Map<string, number>()
   const curves = catalog.connections.map(edge => {
     for (const id of [edge.from, edge.to]) count.set(id, (count.get(id) ?? 0) + 1)
-    return sampleCurve(works.get(edge.from)!.anchor, works.get(edge.to)!.anchor, edge)
+    const start = works.get(edge.from)!.anchor, end = works.get(edge.to)!.anchor
+    return surface === 'flat' ? [start, end] : sampleCurve(start, end, edge)
   })
   const hub = [...works.values()].sort((a, b) => (count.get(b.id) ?? 0) - (count.get(a.id) ?? 0))[0]
   const home = { x: hub?.anchor[0] ?? catalog.width / 2, y: hub?.anchor[1] ?? catalog.height / 2 }
   const left = Math.min(0, ...catalog.works.map(w => w.anchor[0] - w.labelOffset))
   const top = Math.min(0, ...catalog.works.map(w => w.anchor[1] - 150))
-  return { curves, home, left, top, right: catalog.width, bottom: catalog.height }
+  return { surface, curves, home, left, top, right: catalog.width, bottom: catalog.height }
 }
 
 function sampleCurve(start: Point, end: Point, edge: Connection): Point[] {
@@ -41,24 +43,31 @@ function sampleCurve(start: Point, end: Point, edge: Connection): Point[] {
   })
 }
 
+function planarProjection(cx: number, cy: number, camera: Camera, zoom: number, labelScale: number) {
+  const project: Project = ([x, y]) => ({
+    x: cx + (x - camera.x) * zoom, y: cy + (y - camera.y) * zoom,
+    a: labelScale, b: 0, c: 0, d: labelScale, perspectiveX: 0, perspectiveY: 0, front: true
+  })
+  return { zoom, project }
+}
+
 export function mapProjection(width: number, height: number, scene: ReturnType<typeof createMapScene>,
   camera: Camera, unfolded: boolean) {
   const cx = width / 2, cy = height * .46
   if (unfolded) {
     const scale = Math.min(width / (scene.right - scene.left), height / (scene.bottom - scene.top))
-    const mx = (scene.left + scene.right) / 2, my = (scene.top + scene.bottom) / 2
-    const project: Project = ([x, y]) => ({ x: cx + (x - mx) * scale, y: height / 2 + (y - my) * scale,
-      a: scale, b: 0, c: 0, d: scale, perspectiveX: 0, perspectiveY: 0, front: true })
-    return { zoom: scale, project }
+    const center = { x: (scene.left + scene.right) / 2, y: (scene.top + scene.bottom) / 2 }
+    return planarProjection(cx, height / 2, center, scale, scale)
   }
 
   const unit = clamp(width / 1440, .82, 1.14)
+  const zoom = unit * .70
+  if (scene.surface === 'flat') return planarProjection(cx, cy, camera, zoom, unit)
   // Set the tilt at the farthest visible corner, so portrait and landscape have the same gentle arc.
   const corner = Math.hypot(cx, height - cy)
   const edgeTilt = 6 * Math.PI / 180
   const distance = corner * 3.2
   const radius = corner / (Math.sin(edgeTilt) - corner / distance * (1 - Math.cos(edgeTilt)))
-  const zoom = unit * .70
   const project: Project = ([x, y]) => {
     const lon = (x - camera.x) * zoom / radius, lat = (y - camera.y) * zoom / radius
     const nx = Math.sin(lon) * Math.cos(lat), ny = Math.sin(lat), nz = Math.cos(lon) * Math.cos(lat)

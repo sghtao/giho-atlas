@@ -1,19 +1,23 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { gsap } from 'gsap'
 import type { Catalog } from './model'
-import { clamp, createMapScene, intersects, labelBox, mapProjection, nodeTransform, projectedPath, type Box, type Camera, type MapMemory } from './mapSurface'
+import { clamp, createMapScene, intersects, labelBox, mapProjection, nodeTransform, projectedPath, type Box, type Camera, type ExploreSurface, type MapMemory } from './mapSurface'
 
-export function useMapSurface(field: RefObject<HTMLDivElement>, catalog: Catalog, memory: MapMemory, unfolded: boolean) {
+export function useMapSurface(field: RefObject<HTMLDivElement>, catalog: Catalog, memory: MapMemory, unfolded: boolean, explore: ExploreSurface) {
   const controller = useRef<{ center: (at: Camera, animate?: boolean) => void } | null>(null)
   useLayoutEffect(() => {
     const el = field.current!
-    const scene = createMapScene(catalog)
+    const scene = createMapScene(catalog, explore)
     const camera = memory.camera ??= { ...scene.home }
     const paths = Array.from(el.querySelectorAll<SVGPathElement>('.edges path'))
     const buttons = new Map(Array.from(el.querySelectorAll<HTMLButtonElement>('[data-work]'), b => [b.dataset.work, b]))
     const nodes = catalog.works.map(work => {
       const element = buttons.get(work.id)!
-      return { work, element, copy: element.querySelector<HTMLElement>('.node-copy')!, width: 0, height: 0 }
+      const override = explore === 'flat' && !unfolded ? work.flatLabelOffset : undefined
+      const [offset, gap] = override ?? [work.labelOffset, 22]
+      element.style.setProperty('--label-offset', -offset + 'px')
+      element.style.setProperty('--label-gap', gap + 'px')
+      return { work, element, copy: element.querySelector<HTMLElement>('.node-copy')!, offset, gap, width: 0, height: 0 }
     })
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let width = 0, height = 0, zoom = 1
@@ -31,7 +35,7 @@ export function useMapSurface(field: RefObject<HTMLDivElement>, catalog: Catalog
         const p = surface.project(n.work.anchor)
         n.element.style.transform = nodeTransform(p)
         n.element.dataset.front = String(p.front)
-        const box = labelBox(p, -n.work.labelOffset, n.work.side === 'above' ? -22 - n.height : 22, n.width, n.height)
+        const box = labelBox(p, -n.offset, n.work.side === 'above' ? -n.gap - n.height : n.gap, n.width, n.height)
         const mark = labelBox(p, -10, -10, 20, 20)
         const distance = Math.hypot(p.x - width / 2, p.y - height * .46)
         return { ...n, p, box, mark, distance }
@@ -166,6 +170,6 @@ export function useMapSurface(field: RefObject<HTMLDivElement>, catalog: Catalog
       el.removeEventListener('focusin', focus)
       motion.removeEventListener('change', stopMotion)
     }
-  }, [catalog, memory, field, unfolded])
+  }, [catalog, memory, field, unfolded, explore])
   return controller
 }

@@ -219,7 +219,7 @@ test('the Korea–Japan connection stays shallow and clears the deposit-token ca
   const { page, origin } = atlas
   const subsidy = page.locator('[data-work="subsidy"]')
   const edge = page.locator('.edges [data-to="korea-japan-stablecoins"]')
-  async function checkRoute() {
+  async function checkRoute(flat) {
     const { bendRatio, crossesCaption } = await edge.evaluate(async path => {
       await document.fonts.ready
       await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
@@ -236,17 +236,44 @@ test('the Korea–Japan connection stays shallow and clears the deposit-token ca
       }
       return { bendRatio: maxDistance / chord, crossesCaption }
     })
-    assert.ok(bendRatio < .06, 'the long connection stays close to the line between its endpoints')
+    assert.ok(bendRatio < (flat ? .0001 : .06), 'the long connection follows the selected surface')
     assert.equal(crossesCaption, false, 'the line clears the intervening work’s caption')
   }
   for (const width of [1440, 320]) {
     await page.setViewportSize({ width, height: 860 })
-    await page.goto(origin)
-    await subsidy.focus()
-    await page.locator('[data-work="subsidy"][data-label="true"]').waitFor()
-    await checkRoute()
-    await page.getByRole('button', { name: 'View full map' }).click()
-    await checkRoute()
+    for (const flat of [false, true]) {
+      await page.goto(flat ? origin + '/?surface=flat' : origin)
+      await subsidy.focus()
+      await page.locator('[data-work="subsidy"][data-label="true"]').waitFor()
+      await checkRoute(flat)
+      await page.getByRole('button', { name: 'View full map' }).click()
+      await checkRoute(flat)
+    }
+  }
+})
+
+test('dragging the flat map translates distant works by the same distance', async t => {
+  const atlas = await openAtlas(t, { viewport: { width: 1440, height: 940 }, reducedMotion: 'reduce' })
+  if (!atlas) return
+  const { page, origin } = atlas
+  await page.goto(origin + '/?surface=flat')
+  const field = page.locator('[data-surface=flat]')
+  await field.locator('[data-work="digital-assets"][data-label=true]').waitFor()
+  const transforms = () => field.locator('[data-work]').evaluateAll(nodes => nodes.map(el => {
+    const m = new DOMMatrix(getComputedStyle(el).transform)
+    return { flat: m.is2D && m.b === 0 && m.c === 0 && m.a === m.d, scale: m.a, x: m.e, y: m.f }
+  }))
+  const before = await transforms()
+  const box = await field.boundingBox()
+  await page.mouse.move(box.x + 100, box.y + 100)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 220, box.y + 145, { steps: 4 })
+  await page.mouse.up()
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+  const after = await transforms()
+  for (const [i, m] of after.entries()) {
+    assert.ok(m.flat && m.scale === before[i].scale)
+    assert.ok(Math.abs(m.x - before[i].x - 120) < .1 && Math.abs(m.y - before[i].y - 45) < .1)
   }
 })
 

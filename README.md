@@ -38,6 +38,8 @@ connections:
 
 피그마에서 배치를 정한 작업에는 `anchor: [x, y]`로 전개도 좌표를 지정합니다. `label_offset`은 기준점에서 제목 왼쪽 끝까지의 가로 거리입니다. 연결선에 `controls: [[x1, y1], [x2, y2]]`를 지정하면 두 점이 베지에 곡선의 방향을 정합니다. 좌표를 생략한 새 작업과 연결선은 자동 배치됩니다.
 
+`?surface=flat`을 붙이면 같은 지도를 평면과 직선 연결로 탐색할 수 있습니다. 평면에서 선이 제목을 지나는 작업은 `flat_label_offset: [가로 거리, 세로 간격]`으로 제목 위치를 조정합니다. 가로 거리는 `label_offset`과 같은 방향을 쓰고, 세로 간격은 기준점에서 제목 묶음의 가까운 가장자리까지의 거리입니다.
+
 완료한 설계는 `state: Completed`로 기록하고, 포트폴리오 페이지가 생기면 `url`을 추가합니다. 발행한 글은 `state: Published`와 원문의 HTTPS `url`을 지정합니다. 발행일은 `published_at: "YYYY-MM-DD"`, 원래 제목은 `original_title`로 기록할 수 있습니다. 역할은 `Researcher` 또는 `Solutions Architect`이며 작업 단계는 Thinking, Researching, Writing, Designing, Building, Completed, Published 중에서 고릅니다.
 
 ## 프로젝트에 소재 추가
