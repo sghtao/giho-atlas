@@ -6,7 +6,8 @@ title: |-
   Infrastructure in Korea
 role: Solutions Architect
 state: Thinking
-anchor: [1162, 630]
+anchor: [1840, 1140]
+label_offset: 33
 label_side: below
 ideas:
   - id: hangang-besu

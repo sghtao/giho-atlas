@@ -1,5 +1,6 @@
 import { useLayoutEffect, type AnchorHTMLAttributes } from 'react'
-import type { Work } from './model'
+import type { Catalog, Work } from './model'
+import { ConnectedWork } from './ConnectedWork'
 import { usePanelEntrance } from './motion'
 import { routeHref, stages, type Stage, type AtlasLocation } from './routes'
 
@@ -21,7 +22,7 @@ export function Arrow() {
   </svg>
 }
 
-export function ProjectWorkspace({ work, route, navigate }: { work: Work; route: AtlasLocation; navigate: Navigate }) {
+export function ProjectWorkspace({ work, catalog, route, navigate }: { work: Work; catalog: Catalog; route: AtlasLocation; navigate: Navigate }) {
   const panel = usePanelEntrance()
   const { view, stage, template } = route
   const overview = { view, selected: work.id }
@@ -49,6 +50,7 @@ export function ProjectWorkspace({ work, route, navigate }: { work: Work; route:
     {!stage ? <div className="project-overview">
       <h2 id="workspace-heading" tabIndex={-1} lang="en">{work.displayTitle}</h2>
       {stageLinks(true)}
+      <ConnectedWork work={work} catalog={catalog} select={other => navigate({ view, selected: other.id })} />
     </div> : template ? <div className="record-template">
       <h2 id="workspace-heading" tabIndex={-1}>기록 제목</h2>
       <div className="record-columns">

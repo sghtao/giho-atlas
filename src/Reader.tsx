@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import type { Catalog, Work } from './model'
 import { IdeasIcon, Byline } from './Marks'
-import { connected } from './WorkMap'
+import { ConnectedWork } from './ConnectedWork'
 import { usePanelEntrance } from './motion'
 
 function sourceLabel(url: string) {
@@ -12,12 +12,15 @@ function sourceLabel(url: string) {
   return 'Open original'
 }
 
-export function Reader({ work, catalog, select, close }: {
-  work: Work; catalog: Catalog; select: (work: Work) => void; close: () => void
+export function Reader({ work, catalog, select, close, view }: {
+  work: Work; catalog: Catalog; select: (work: Work) => void; close: () => void; view: 'map' | 'index'
 }) {
   const box = usePanelEntrance()
   const [roleOpen, setRoleOpen] = useState(false)
-  const links = catalog.connections.filter(link => connected(link, work.id))
+  useLayoutEffect(() => {
+    box.current?.querySelector('h2')?.focus({ preventScroll: true })
+    box.current?.scrollIntoView({ block: 'nearest' })
+  }, [box, work.id])
   return <section ref={box} className="reader" id="work-reader" aria-label={work.title + ' details'}
     onKeyDown={event => {
       if (event.key === 'Escape' && roleOpen) {
@@ -26,16 +29,16 @@ export function Reader({ work, catalog, select, close }: {
         event.preventDefault()
       }
     }}>
-    <button type="button" className="close-reader" onClick={close}>Close <span aria-hidden="true">×</span></button>
+    <button type="button" className="close-reader" onClick={close}>Back to {view}</button>
     <div className="reading">
-      <h2 lang={work.originalTitle ? 'ko' : 'en'}>{work.originalTitle || work.title}</h2>
+      <h2 tabIndex={-1} lang={work.originalTitle ? 'ko' : 'en'}>{work.originalTitle || work.title}</h2>
       {work.date && <time dateTime={work.date}>{work.date}</time>}
       <Byline work={work} roleDisclosure={{ open: roleOpen, toggle: () => setRoleOpen(!roleOpen) }} />
       <p id="atlas-role-note" hidden={!roleOpen}>{work.role === 'Researcher'
         ? 'I compare primary sources and explain how a payment works.'
-        : 'I model interbank payments and test their settlement rules on a distributed ledger.'}</p>
-      <p>{work.summary}</p>
-      {work.url && <a href={work.url} target="_blank" rel="noopener noreferrer">{sourceLabel(work.url)}</a>}
+        : 'I design transaction flows and test how they settle.'}</p>
+      {work.summary && <p>{work.summary}</p>}
+      {work.url && <a href={work.url} target="_blank" rel="noopener noreferrer">{sourceLabel(work.url)} <span aria-hidden="true">↗</span></a>}
     </div>
     <div className="context">
       {work.ideas.length > 0 && <section className="ideas" aria-labelledby="ideas-title">
@@ -44,16 +47,7 @@ export function Reader({ work, catalog, select, close }: {
           <span>{idea.title}</span>{idea.focus && <span className="material">{idea.focus}</span>}
         </li>)}</ul>
       </section>}
-      {links.length > 0 && <section className="related" aria-labelledby="related-title">
-        <h3 id="related-title">Connected work</h3>
-        <ul>{links.map(link => {
-          const other = catalog.works.find(w => w.id === (link.from === work.id ? link.to : link.from))!
-          return <li key={[link.from, link.to, link.kind].join('/')}><button type="button" onClick={() => select(other)}>
-            <i className={link.kind === 'revisited' ? 'dashes' : ''} aria-hidden="true" />
-            <span><strong>{other.title}</strong><small>{link.reason}</small></span>
-          </button></li>
-        })}</ul>
-      </section>}
+      <ConnectedWork work={work} catalog={catalog} select={select} />
     </div>
   </section>
 }

@@ -4,7 +4,8 @@ id: hangang
 title: "Project Hangang"
 role: Researcher
 state: Thinking
-anchor: [868, 462]
+anchor: [1500, 835]
+label_offset: 50
 label_side: below
 ---
 

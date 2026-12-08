@@ -4,8 +4,9 @@ import { parse } from 'yaml'
 
 const states = new Set(['Thinking', 'Researching', 'Writing', 'Designing', 'Building', 'Completed', 'Published'])
 const roles = new Set(['Researcher', 'Solutions Architect'])
-const mapWidth = 1440
-const mapHeight = 800
+const mapWidth = 2460
+const mapHeight = 1290
+const isPoint = value => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite)
 
 function insist(ok, message) {
   if (!ok) throw new Error(message)
@@ -34,7 +35,8 @@ export function readWork(source, filename) {
     const date = new Date(item.published_at + 'T00:00:00Z')
     insist(typeof item.published_at === 'string' && Number.isFinite(+date) && date.toISOString().slice(0, 10) === item.published_at, filename + ': expected a date in YYYY-MM-DD format')
   }
-  if (item.anchor) insist(Array.isArray(item.anchor) && item.anchor.length === 2 && item.anchor.every(Number.isFinite), filename + ': invalid map position')
+  if (item.anchor != null) insist(isPoint(item.anchor), filename + ': invalid map position')
+  if (item.label_offset != null) insist(Number.isFinite(item.label_offset), filename + ': invalid label offset')
   if (item.label_side) insist(['above', 'below'].includes(item.label_side), filename + ': invalid label side')
   if (item.wide_label != null) insist(typeof item.wide_label === 'boolean', filename + ': wide_label must be a boolean')
   const rawIdeas = item.ideas ?? []
@@ -53,17 +55,22 @@ export function readWork(source, filename) {
   insist(Array.isArray(relations), filename + ': connections must be a list')
   const connections = relations.map(link => {
     insist(link && typeof link === 'object' && (('from' in link) !== ('to' in link)), filename + ': specify one end of the connection (from or to)')
-    return { from: link.from ?? id, to: link.to ?? id, kind: link.kind ?? 'sequence', reason: link.reason }
+    return { from: link.from ?? id, to: link.to ?? id, kind: link.kind ?? 'sequence', reason: link.reason,
+      ...(link.controls != null && { controls: link.controls }) }
   })
   const displayTitle = item.title.trim()
   return { id, title: displayTitle.replace(/\s+/g, ' '), displayTitle, workspace, originalTitle: item.original_title ?? '', date: item.published_at ?? '', connections,
     url: item.url ?? '', role: item.role, state: item.state, anchor: item.anchor, indexOrder: item.index_order,
-    side: item.label_side ?? 'below', wideLabel: item.wide_label ?? workspace, ideas, summary: source.slice(front[0].length).trim() }
+    side: item.label_side ?? 'below', labelOffset: item.label_offset ?? 36, wideLabel: item.wide_label ?? workspace,
+    ideas, summary: source.slice(front[0].length).trim() }
 }
 
 function extendCuratedMap(works, connections) {
   const positions = new Map(works.filter(work => work.anchor).map(work => [work.id, work.anchor]))
-  const lanes = [160, 610, 1060].map(x => ({ x, count: 0 }))
+  const known = [...positions.values()]
+  const width = Math.max(mapWidth, ...known.map(([x]) => x + 300))
+  const height = Math.max(mapHeight, ...known.map(([, y]) => y + 140))
+  const lanes = [0.16, 0.46, 0.76].map(fraction => ({ x: Math.round(width * fraction), count: 0 }))
   const neighbors = new Map(works.map(work => [work.id, []]))
   for (const { from, to } of connections) {
     neighbors.get(from).push(to)
@@ -72,14 +79,14 @@ function extendCuratedMap(works, connections) {
   for (const work of works) {
     if (work.anchor) continue
     const adjacent = neighbors.get(work.id).map(id => positions.get(id)).filter(Boolean)
-    const center = adjacent.length ? adjacent.reduce((sum, point) => sum + point[0], 0) / adjacent.length : mapWidth / 2
+    const center = adjacent.length ? adjacent.reduce((sum, point) => sum + point[0], 0) / adjacent.length : width / 2
     const lane = [...lanes].sort((a, b) => a.count - b.count || Math.abs(a.x - center) - Math.abs(b.x - center))[0]
-    positions.set(work.id, [lane.x, mapHeight + 85 + lane.count * 245])
+    positions.set(work.id, [lane.x, height + 85 + lane.count * 245])
     lane.count++
   }
   return {
-    width: mapWidth,
-    height: mapHeight + Math.max(...lanes.map(lane => lane.count)) * 245,
+    width,
+    height: height + Math.max(...lanes.map(lane => lane.count)) * 245,
     works: works.map(work => work.anchor ? work : { ...work, anchor: positions.get(work.id), side: 'below' }),
     connections
   }
@@ -99,12 +106,12 @@ export async function makeCatalog(records, globalConnections = []) {
     insist(link && typeof link === 'object', 'A connection must specify both works')
     insist(ids.has(link.from) && ids.has(link.to) && link.from !== link.to, 'Invalid work connection: ' + link.from + ' / ' + link.to)
     insist(['sequence', 'revisited'].includes(link.kind) && nonempty(link.reason), 'Missing connection type or reason')
+    if (link.controls != null) insist(Array.isArray(link.controls) && link.controls.length === 2 && link.controls.every(isPoint), 'Invalid curve controls')
     const key = [link.from, link.to, link.kind].join('/')
     insist(!edges.has(key), 'Duplicate connection ' + key)
     edges.add(key)
   }
-  if (works.every(w => w.anchor)) return { works, connections, width: mapWidth, height: mapHeight }
-  if (works.some(w => w.anchor)) return extendCuratedMap(works, connections)
+  if (!works.length || works.some(w => w.anchor)) return extendCuratedMap(works, connections)
   const { default: ELK } = await import('elkjs/lib/elk.bundled.js')
   const graph = await new ELK().layout({
     id: 'atlas', layoutOptions: { 'elk.algorithm': 'layered', 'elk.direction': 'RIGHT',

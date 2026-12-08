@@ -2,6 +2,8 @@
 
 신기호의 디지털자산 리서치와 금융 인프라 설계를 연결한 포트폴리오입니다. Map에서 작업 사이의 관계를 따라가거나 Index에서 제목을 골라 원문과 관련 작업을 볼 수 있습니다.
 
+지도는 드래그하거나 방향키로 움직입니다. 화면 가장자리의 작업을 중앙으로 가져오면 제목과 역할이 정면으로 보입니다. `View full map`으로 전체 전개도를 보고 `Explore map`으로 같은 위치의 곡면 지도에 돌아올 수 있습니다. `Home`은 시작 위치로 돌아갑니다.
+
 ## 실행
 
 Node.js 22.12 이상에서 실행합니다.
@@ -33,6 +35,8 @@ connections:
 `from`에는 이전 작업의 ID를, `to`에는 다음 작업의 ID를 씁니다. 둘 중 하나와 연결 이유를 함께 적습니다. 기본 연결은 실선이고, 앞선 작업을 다시 인용하는 관계에는 `kind: revisited`를 씁니다. 기존 연결 목록은 `content/connections.yml`에 있습니다. 새 파일의 위치를 생략하면 지도가 자동으로 확장됩니다.
 
 긴 제목은 `wide_label: true`로 데스크톱 지도에서 표시 폭을 넓힐 수 있습니다. 제목을 두 줄로 나눌 때는 `title: |-` 아래에 줄바꿈을 넣습니다.
+
+피그마에서 배치를 정한 작업에는 `anchor: [x, y]`로 전개도 좌표를 지정합니다. `label_offset`은 기준점에서 제목 왼쪽 끝까지의 가로 거리입니다. 연결선에 `controls: [[x1, y1], [x2, y2]]`를 지정하면 두 점이 베지에 곡선의 방향을 정합니다. 좌표를 생략한 새 작업과 연결선은 자동 배치됩니다.
 
 완료한 설계는 `state: Completed`로 기록하고, 포트폴리오 페이지가 생기면 `url`을 추가합니다. 발행한 글은 `state: Published`와 원문의 HTTPS `url`을 지정합니다. 발행일은 `published_at: "YYYY-MM-DD"`, 원래 제목은 `original_title`로 기록할 수 있습니다. 역할은 `Researcher` 또는 `Solutions Architect`이며 작업 단계는 Thinking, Researching, Writing, Designing, Building, Completed, Published 중에서 고릅니다.
 
