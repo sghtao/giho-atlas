@@ -3,6 +3,7 @@ import type { Catalog, Work } from './model'
 import { IdeasIcon, Byline } from './Marks'
 import { ConnectedWork } from './ConnectedWork'
 import { usePanelEntrance } from './motion'
+import { Arrow, RouteLink, type Navigate } from './ProjectWorkspace'
 
 function sourceLabel(url: string) {
   const host = new URL(url).hostname.toLowerCase().replace(/^www\./, '')
@@ -12,8 +13,8 @@ function sourceLabel(url: string) {
   return 'Open original'
 }
 
-export function Reader({ work, catalog, select, close, view }: {
-  work: Work; catalog: Catalog; select: (work: Work) => void; close: () => void; view: 'map' | 'index'
+export function Reader({ work, catalog, navigate, close, view }: {
+  work: Work; catalog: Catalog; navigate: Navigate; close: () => void; view: 'map' | 'index'
 }) {
   const box = usePanelEntrance()
   const [roleOpen, setRoleOpen] = useState(false)
@@ -39,15 +40,26 @@ export function Reader({ work, catalog, select, close, view }: {
         : 'I design transaction flows and test how they settle.'}</p>
       {work.summary && <p>{work.summary}</p>}
       {work.url && <a href={work.url} target="_blank" rel="noopener noreferrer">{sourceLabel(work.url)} <span aria-hidden="true">↗</span></a>}
+      {work.workspace && <RouteLink className="project-link" to={{ view, selected: work.id, stage: 'overview' }} navigate={navigate}>
+        Explore project <Arrow />
+      </RouteLink>}
     </div>
     <div className="context">
+      {work.notes.length > 0 && <section className="project-notes" aria-labelledby="notes-title">
+        <h3 id="notes-title">Project notes</h3>
+        <ul>{work.notes.map(note => <li key={note.id}>
+          <RouteLink to={{ view, selected: work.id, note: note.id }} navigate={navigate}>
+            <span>{note.category}</span><strong>{note.title}</strong><Arrow />
+          </RouteLink>
+        </li>)}</ul>
+      </section>}
       {work.ideas.length > 0 && <section className="ideas" aria-labelledby="ideas-title">
         <h3 id="ideas-title"><IdeasIcon /> Ideas</h3>
         <ul>{work.ideas.map(idea => <li key={idea.id} data-idea={idea.id}>
           <span>{idea.title}</span>{idea.focus && <span className="material">{idea.focus}</span>}
         </li>)}</ul>
       </section>}
-      <ConnectedWork work={work} catalog={catalog} select={select} />
+      <ConnectedWork work={work} catalog={catalog} select={other => navigate({ view, selected: other.id })} />
     </div>
   </section>
 }

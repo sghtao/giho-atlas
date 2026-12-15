@@ -11,7 +11,7 @@ export function WorkIndex({ works, selected, onSelect, reader }: {
   const { previewed, previewProps } = useItemPreview()
   const panel = usePanelEntrance()
   return <section ref={panel} className="index" aria-label="Work index">{works.map(work =>
-    <Fragment key={work.id}><button type="button" data-index-work={work.id} aria-pressed={work.workspace ? undefined : selected === work.id}
+    <Fragment key={work.id}><button type="button" data-index-work={work.id} aria-pressed={selected === work.id}
       {...previewProps(work.id)} onClick={event => onSelect(work, event.currentTarget)}>
       <Mark work={work} />
       <span className="index-title">{work.title}</span>

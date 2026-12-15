@@ -16,6 +16,23 @@ function nonempty(value) {
   return typeof value === 'string' && value.trim().length > 0
 }
 
+function readNotes(notes, filename) {
+  insist(Array.isArray(notes), filename + ': notes must be a list')
+  const ids = new Set()
+  return notes.map(note => {
+    const { id, title, category, paragraphs, figure } = note ?? {}
+    insist(nonempty(id) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) && !ids.has(id), filename + ': give each note a unique slug')
+    ids.add(id)
+    insist(nonempty(title) && nonempty(category), filename + ': a note needs a title and category')
+    insist(Array.isArray(paragraphs) && paragraphs.length && paragraphs.every(nonempty), filename + ': missing note text')
+    if (figure != null) {
+      insist(nonempty(figure.src) && /^images\/[a-z0-9-]+\.(png|webp|jpg)$/.test(figure.src)
+        && nonempty(figure.alt) && nonempty(figure.caption), filename + ': invalid note figure')
+    }
+    return { id, title, category, paragraphs, ...(figure && { figure: { src: figure.src, alt: figure.alt, caption: figure.caption } }) }
+  })
+}
+
 export function readWork(source, filename) {
   const front = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source)
   insist(front, filename + ': missing front matter')
@@ -64,7 +81,7 @@ export function readWork(source, filename) {
     url: item.url ?? '', role: item.role, state: item.state, anchor: item.anchor, indexOrder: item.index_order,
     side: item.label_side ?? 'below', labelOffset: item.label_offset ?? 36, wideLabel: item.wide_label ?? workspace,
     ...(item.flat_label_offset && { flatLabelOffset: item.flat_label_offset }),
-    ideas, summary: source.slice(front[0].length).trim() }
+    ideas, notes: readNotes(item.notes ?? [], filename), summary: source.slice(front[0].length).trim() }
 }
 
 function extendCuratedMap(works, connections) {

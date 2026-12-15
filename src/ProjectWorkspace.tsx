@@ -4,10 +4,10 @@ import { ConnectedWork } from './ConnectedWork'
 import { usePanelEntrance } from './motion'
 import { routeHref, stages, type Stage, type AtlasLocation } from './routes'
 
-type Navigate = (target: AtlasLocation) => void
+export type Navigate = (target: AtlasLocation) => void
 type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & { to: AtlasLocation; navigate: Navigate }
 
-function RouteLink({ to, navigate, children, ...props }: LinkProps) {
+export function RouteLink({ to, navigate, children, ...props }: LinkProps) {
   return <a {...props} href={routeHref(to)} onClick={event => {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
     event.preventDefault()
@@ -24,8 +24,9 @@ export function Arrow() {
 
 export function ProjectWorkspace({ work, catalog, route, navigate }: { work: Work; catalog: Catalog; route: AtlasLocation; navigate: Navigate }) {
   const panel = usePanelEntrance()
-  const { view, stage, template } = route
-  const overview = { view, selected: work.id }
+  const { view, template } = route
+  const stage = route.stage === 'overview' ? undefined : route.stage
+  const overview = { view, selected: work.id, stage: 'overview' } as const
   const listing = { ...overview, stage }
   const stageIds = Object.keys(stages) as Stage[]
   useLayoutEffect(() => {
@@ -44,6 +45,7 @@ export function ProjectWorkspace({ work, catalog, route, navigate }: { work: Wor
   return <section ref={panel} className="project-workspace" aria-labelledby="workspace-heading" lang="ko">
     <nav aria-label="탐색 경로" className="breadcrumbs">
       {!template && <RouteLink to={{ view, selected: null }} navigate={navigate}>{view === 'index' ? '인덱스' : '지도'}</RouteLink>}
+      {!stage && <RouteLink to={{ view, selected: work.id }} navigate={navigate} lang="en">{work.title}</RouteLink>}
       {stage && <RouteLink to={overview} navigate={navigate}>작업 개요</RouteLink>}
       {template && <><RouteLink to={listing} navigate={navigate}>기록 목록</RouteLink><span aria-current="page">기록 서식</span></>}
     </nav>
