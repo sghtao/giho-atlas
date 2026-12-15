@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
-import { connected, type Catalog, type Work } from './model'
+import { connected, noteCount, type Catalog, type Work } from './model'
 import { Byline, Mark } from './Marks'
 import { useItemPreview } from './useItemPreview'
 import { usePanelEntrance } from './motion'
@@ -60,8 +60,8 @@ export function WorkMap({ catalog, selected, onSelect, onReset, memory }: {
       {[...catalog.works].sort((a, b) => (a.indexOrder ?? Infinity) - (b.indexOrder ?? Infinity) || a.id.localeCompare(b.id)).map(work =>
         <button key={work.id} type="button" className={'work-node ' + work.side} data-work={work.id}
           data-wide-label={work.wideLabel || undefined} data-muted={!!selected && !adjacent.has(work.id)}
-          aria-pressed={work.workspace ? undefined : selected === work.id}
-          aria-label={[work.title, work.role, work.state, work.ideas.length ? work.ideas.length + ' ideas' : ''].filter(Boolean).join(', ')}
+          aria-pressed={selected === work.id}
+          aria-label={[work.title, work.role, work.state, work.ideas.length ? work.ideas.length + ' ideas' : '', noteCount(work)].filter(Boolean).join(', ')}
           {...previewProps(work.id)}
           onClick={event => onSelect(work, event.currentTarget)}>
           <Mark work={work} />

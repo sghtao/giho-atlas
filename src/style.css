@@ -73,6 +73,8 @@
 #giho-atlas .state { gap: 4px; }
 #giho-atlas :is(.node-copy,.reading) .state::before { content: '·'; margin-right: 2px; }
 #giho-atlas .idea-count { gap: 3px; font-variant-numeric: tabular-nums; }
+#giho-atlas .note-count { color: #292929; white-space: nowrap; }
+#giho-atlas .node-copy .note-count::before { content: '·'; margin-right: 8px; }
 #giho-atlas .idea-icon { width: 27px; height: 22px; }
 #giho-atlas .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 20px; padding: 12px 0 24px; color: #505050; font-size: 13px; }
 #giho-atlas .legend span { display: inline-flex; align-items: center; gap: 7px; }
@@ -89,6 +91,7 @@
 #giho-atlas .reading time { display: block; margin-top: 8px; font-size: 14px; color: #5c5c5c; }
 #giho-atlas .reading p { max-width: 47ch; margin: 0 0 16px; color: #353535; font-size: clamp(15px,1.3cqw,19px); }
 #giho-atlas .reading a { color: #141414; font-size: 15px; text-underline-offset: 3px; }
+#giho-atlas .project-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
 #giho-atlas .reading button.persona { min-height: 26px; }
 #giho-atlas .reading button.persona:hover { text-decoration: underline; text-underline-offset: 3px; }
 #giho-atlas [hidden] { display: none !important; }
@@ -97,6 +100,14 @@
 #giho-atlas .context h3 .idea-icon { width: 34px; height: 27px; }
 #giho-atlas .context section + section { margin-top: 28px; }
 #giho-atlas .context .ideas li { border-top: 1px solid #ddd; }
+#giho-atlas .project-notes ul { border-bottom: 1px solid #ddd; }
+#giho-atlas .project-notes a {
+  display: grid; grid-template-columns: 17% minmax(0,1fr) 22px; align-items: center; gap: 12px;
+  padding: 12px 0; min-height: 52px; border-top: 1px solid #ddd; color: inherit; text-decoration: none;
+}
+#giho-atlas .project-notes a span { color: #535353; font-size: 14px; }
+#giho-atlas .project-notes strong { font-weight: 500; font-size: clamp(16px,1.2cqw,18px); letter-spacing: -.02em; }
+#giho-atlas .project-notes a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 #giho-atlas .ideas li { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.85fr); align-items: baseline; gap: 12px; padding: 11px 0; line-height: 1.33; font-weight: 500; }
 #giho-atlas .ideas .material { color: #535353; font-weight: 400; }
 #giho-atlas .related button { display: flex; width: 100%; align-items: baseline; gap: 11px; padding: 10px 0; }
@@ -108,7 +119,7 @@
 #giho-atlas .index { margin: clamp(12px,1.9cqw,28px) 0 28px; }
 #giho-atlas .index > button { display: grid; width: 100%; grid-template-columns: 32px minmax(0,1fr) minmax(200px,31%) 24px; align-items: center; gap: 12px; min-height: clamp(58px,5.42cqw,80px); padding: 12px 0; border-bottom: 1px solid #ddd; }
 #giho-atlas .index > button > .byline { display: grid; grid-template-columns: minmax(0,1.7fr) auto auto; }
-#giho-atlas .index .action-arrow { grid-column: -2; justify-self: end; }
+#giho-atlas .index > button > .action-arrow { grid-column: -2; justify-self: end; }
 #giho-atlas .index > button:is(:hover,:focus-visible,[aria-pressed=true]) .index-title { text-decoration: underline; text-underline-offset: 3px; }
 #giho-atlas .index-title { font-size: clamp(17px,1.8cqw,26px); font-weight: 530; letter-spacing: -.035em; }
 #giho-atlas .action-arrow { display: inline-block; flex: none; width: 22px; height: 22px; }
@@ -122,6 +133,22 @@
 #giho-atlas .breadcrumbs { align-items: center; flex-wrap: wrap; gap: 0; margin: clamp(16px,1.65cqw,24px) 0 clamp(32px,3cqw,46px); font-size: 15px; color: #505050; }
 #giho-atlas .breadcrumbs > * { display: inline-flex; align-items: center; min-height: 44px; }
 #giho-atlas .breadcrumbs > * + *::before { content: '/'; margin: 0 15px; color: #909090; }
+#giho-atlas .project-note { padding-right: 0; }
+#giho-atlas .note-text {
+  display: grid; grid-template-columns: minmax(0,.82fr) minmax(0,1fr); gap: clamp(30px,4cqw,64px);
+  margin: clamp(30px,4.4cqw,72px) 0 clamp(30px,3.6cqw,56px);
+}
+#giho-atlas .note-text p { max-width: 62ch; font-size: clamp(17px,1.36cqw,21px); line-height: 1.52; letter-spacing: -.012em; color: #2e2e2e; }
+#giho-atlas .note-text p + p { margin-top: 1em; }
+#giho-atlas .project-note figure { margin: 0 0 36px; border-top: 1px solid #ddd; }
+#giho-atlas .project-note figure > a { display: block; cursor: zoom-in; }
+#giho-atlas .project-note img { display: block; width: 100%; height: auto; }
+#giho-atlas .project-note figcaption { display: flex; gap: 8px 24px; flex-wrap: wrap; align-items: center; justify-content: space-between; color: #535353; font-size: 15px; }
+#giho-atlas .project-note figcaption a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: #141414; text-decoration: underline; text-underline-offset: 3px; }
+#giho-atlas .note-links { border-top: 1px solid #aaa; flex-wrap: wrap; gap: 0 22px; padding: 8px 0; }
+#giho-atlas .note-links a { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; font-size: clamp(16px,1.24cqw,19px); letter-spacing: -.02em; }
+#giho-atlas .note-links a:last-child { margin-left: auto; }
+#giho-atlas .note-links a:not(:last-child) .action-arrow { transform: rotate(180deg); }
 #giho-atlas .project-overview { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); column-gap: clamp(32px,4cqw,64px); }
 #giho-atlas .project-overview h2, #giho-atlas .project-name { white-space: pre-line; overflow-wrap: break-word; }
 #giho-atlas .overview-links { display: flex; flex-direction: column; gap: 0; border-top: 1px solid #454545; }
@@ -165,7 +192,9 @@
   #giho-atlas .record-body { min-height: 125px; }
   #giho-atlas .index > button { grid-template-columns: 32px minmax(0,1fr) 22px; gap: 4px 10px; }
   #giho-atlas .index > button > .byline { display: flex; grid-row: 2; grid-column: 2; }
-  #giho-atlas .index .action-arrow { grid-row: 1; align-self: center; }
+  #giho-atlas .index > button > .action-arrow { grid-row: 1; align-self: center; }
+  #giho-atlas .note-text { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  #giho-atlas .project-notes a { grid-template-columns: 64px minmax(0,1fr) 22px; gap: 8px; }
 }
 @container (max-width: 450px) {
   #giho-atlas .atlas { --gutter: 16px; padding: 16px; }

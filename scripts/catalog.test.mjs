@@ -59,3 +59,13 @@ test('connections must point to independent works', async () => {
   const nestedId = current.works.find(w => w.id === 'infra').ideas[0].id
   await assert.rejects(makeCatalog(current.works, [{ from: 'infra', to: nestedId, kind: 'sequence', reason: 'Invalid.' }]), /Invalid work connection/)
 })
+
+test('project notes require distinct local links, readable text and an accessible figure', () => {
+  const minimal = '---\ntitle: Project\nrole: Solutions Architect\nstate: Completed\nnotes:\n'
+  const note = '  - id: invoice\n    title: One invoice\n    category: Design\n    paragraphs: [Two payments]\n'
+  const parse = notes => readWork(minimal + notes + '---\n', 'project.md')
+  assert.equal(parse(note).notes[0].id, 'invoice')
+  assert.throws(() => parse(note + note), /unique slug/)
+  assert.throws(() => parse(note.replace('[Two payments]', '[]')), /missing note text/)
+  assert.throws(() => parse(note + '    figure: { src: images/test.png }\n'), /invalid note figure/)
+})

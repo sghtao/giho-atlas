@@ -8,6 +8,7 @@ import type { MapMemory } from './mapSurface'
 import { Reader } from './Reader'
 import { ViewButton } from './ViewButton'
 import { ProjectWorkspace } from './ProjectWorkspace'
+import { NotePage } from './NotePage'
 import { readRoute, routeHref, type AtlasLocation } from './routes'
 import './style.css'
 
@@ -51,19 +52,24 @@ function App() {
     if (state.selected === work.id) { close(); return }
     change({ view: state.view, selected: work.id })
   }
-  const reader = selected && !selected.workspace && <Reader key={selected.id} work={selected} catalog={catalog} close={close} view={state.view}
-    select={work => change({ view: state.view, selected: work.id })} />
-  return <main className={selected?.workspace ? 'atlas project-open' : 'atlas'} onKeyDown={event => {
+  const note = selected?.notes.find(item => item.id === state.note)
+  const detail = note || state.stage
+  const reader = selected && <Reader key={selected.id} work={selected} catalog={catalog} close={close} view={state.view} navigate={change} />
+  return <main className={detail ? 'atlas project-open' : 'atlas'} onKeyDown={event => {
     if (event.key !== 'Escape' || !selected) return
-    if (state.stage) change({ view: state.view, selected: selected.id, stage: state.template ? state.stage : undefined })
+    if (state.template) change({ ...state, template: false })
+    else if (state.stage && state.stage !== 'overview') change({ ...state, stage: 'overview' })
+    else if (detail) change({ view: state.view, selected: selected.id })
     else close()
     event.preventDefault()
   }}>
     <header className="mast"><h1>Giho Atlas</h1><nav aria-label="Views">
-      {(['map', 'index'] as const).map(view => <ViewButton key={view} view={view} selected={!selected?.workspace && state.view === view}
+      {(['map', 'index'] as const).map(view => <ViewButton key={view} view={view} selected={!detail && state.view === view}
         onSelect={() => change({ view, selected: null })} />)}
     </nav></header>
-    {selected?.workspace
+    {selected && note
+      ? <NotePage key={selected.id + '/' + note.id} work={selected} note={note} view={state.view} navigate={change} />
+      : selected && state.stage
       ? <ProjectWorkspace key={[selected.id, state.stage, state.template].join('/')} work={selected} catalog={catalog} route={state} navigate={change} />
       : state.view === 'map'
         ? <><WorkMap catalog={catalog} selected={state.selected} onSelect={choose} onReset={close} memory={mapMemory.current} />{reader}</>

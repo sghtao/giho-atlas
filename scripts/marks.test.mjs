@@ -20,7 +20,7 @@ before(async () => {
 })
 after(() => server?.close())
 
-const work = { id: 'sample', role: 'Researcher', state: 'Thinking', ideas: [] }
+const work = { id: 'sample', role: 'Researcher', state: 'Thinking', ideas: [], notes: [] }
 const render = (component, props) => renderToStaticMarkup(createElement(component, props))
 
 test('unfinished works render their Thinking Orbs canvas, completed and published works a dot', () => {

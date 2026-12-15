@@ -3,7 +3,7 @@ import { ThinkingOrb, type OrbState, type OrbSize } from 'thinking-orbs'
 import { exploded } from '@lucasmarkes/hairline'
 import { HairlineIcon } from './HairlineIcon'
 import { useReducedMotion } from './motion'
-import type { Work, WorkState } from './model'
+import { noteCount, type Work, type WorkState } from './model'
 
 type InProgress = Exclude<WorkState, 'Completed' | 'Published'>
 const orbStates: Record<InProgress, OrbState> = {
@@ -50,5 +50,6 @@ export function Byline({ work, count = false, engaged = false, roleDisclosure }:
     {count && work.ideas.length > 0 && <span className="idea-count" aria-label={work.ideas.length + ' ideas'}>
       <IdeasIcon active={engaged} />{work.ideas.length}
     </span>}
+    {count && work.notes.length > 0 && <span className="note-count">{noteCount(work)}</span>}
   </span>
 }
