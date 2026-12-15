@@ -126,6 +126,32 @@ test('the project opens from both views and preserves the selected stage on relo
   assert.deepEqual(errors, [])
 })
 
+test('the KODA project connects the repo essay to the OTC workspace and T-Layer', async t => {
+  const atlas = await openAtlas(t, { viewport: { width: 1440, height: 940 }, reducedMotion: 'reduce' })
+  if (!atlas) return
+  const { page, origin, errors } = atlas
+  const related = page.locator('.related button')
+  await page.goto(origin + '/?work=rwa-2')
+  await related.filter({ hasText: 'KODA' }).click()
+  await page.locator('[data-work="koda"][aria-pressed=true]').waitFor()
+  assert.match(await page.locator('#work-reader h2').innerText(), /KODA/)
+  assert.deepEqual(await page.locator('.edges [data-emphasis="active"]').evaluateAll(edges =>
+    edges.map(e => [e.dataset.from, e.dataset.to]).sort()), [['koda', 'custody-otc'], ['rwa-2', 'koda']])
+
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto(origin + '/?view=index&work=koda')
+  await page.locator('[data-index-work="koda"][aria-pressed=true]').waitFor()
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await related.filter({ hasText: 'OTC Brokerage' }).click()
+  await page.locator('#workspace-heading').waitFor()
+  await related.filter({ hasText: 'T-Layer' }).click()
+  await page.locator('[data-index-work="t-layer"][aria-pressed=true]').waitFor()
+  await page.goBack()
+  await related.filter({ hasText: 'KODA' }).click()
+  await page.locator('[data-index-work="koda"][aria-pressed=true]').waitFor()
+  assert.deepEqual(errors, [])
+})
+
 test('the Korea–Japan research node clears the other labels and markers on a compact desktop', async t => {
   const atlas = await openAtlas(t, { viewport: { width: 901, height: 850 }, reducedMotion: 'reduce' })
   if (!atlas) return

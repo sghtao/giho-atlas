@@ -83,6 +83,7 @@
 #giho-atlas .reader { position: relative; display: grid; grid-template-columns: minmax(0, .58fr) minmax(0, 1fr); column-gap: clamp(32px,4cqw,70px); border-top: 1px solid #777; padding: 52px 0 32px; }
 #giho-atlas .close-reader { position: absolute; right: 0; top: 40px; display: inline-flex; align-items: center; min-height: 38px; font-size: 15px; }
 #giho-atlas .reading h2 { max-width: 24ch; font-size: clamp(26px,2.3cqw,36px); font-weight: 550; line-height: 1.13; letter-spacing: -.045em; overflow-wrap: anywhere; }
+#giho-atlas .reading h2:lang(ko) { word-break: keep-all; text-wrap: balance; }
 #giho-atlas .reading h2:focus { outline: none; }
 #giho-atlas .reading .byline { margin: 12px 0 16px; }
 #giho-atlas .reading time { display: block; margin-top: 8px; font-size: 14px; color: #5c5c5c; }
