@@ -14,10 +14,14 @@ notes:
     category: Research
     title: Why Deposit Tokens?
     paragraphs:
-      - A cleaning company sends a ₩100,000 invoice for a shared parking lot. The residents agree to pay ₩60,000 from parking revenue. A district grant can cover the remaining ₩40,000. Who can authorize each part of the payment?
-      - A bank transfer could pay the cleaner. The harder part was checking the rules every month. Residents approve a vendor and an amount. The district decides which expenses qualify and how much of the grant remains.
-      - We chose deposit tokens so a smart contract could check those rules and release payment in the same transaction. Drivers still pay by card. After settlement, the building converts its share of the parking revenue into deposit tokens at a one-to-one rate.
-      - I designed two payment paths for that single invoice. The building pays ₩60,000 from its wallet. The grant appears there as a spending limit. Once the checks pass, the district pays the remaining ₩40,000 directly to the cleaner.
+      - Drivers still pay by card. After settlement, the building uses deposit tokens to manage its parking revenue and pay vendors.
+    sections:
+      - heading: Bank deposits in token form
+        text: The bank converts the building’s share of parking revenue into deposit tokens at a one-to-one rate. The building can hold the tokens or use them to pay vendors.
+      - heading: Programmable payments
+        text: Residents approve the vendor and amount for payments from parking revenue. The district sets the permitted uses of public funds. A smart contract releases payment only when the rules for that funding source are met.
+      - heading: Interbank settlement on a unified ledger
+        text: The building can pay a vendor at another bank. In our testnet demo, the sending bank burned its tokens, the banks settled in simulated wholesale central bank digital currency, and the vendor’s bank issued new tokens. All three steps ran in one transaction.
   - id: payment-flow
     category: Design
     title: Payment Flow Diagram

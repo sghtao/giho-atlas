@@ -67,5 +67,8 @@ test('project notes require distinct local links, readable text and an accessibl
   assert.equal(parse(note).notes[0].id, 'invoice')
   assert.throws(() => parse(note + note), /unique slug/)
   assert.throws(() => parse(note.replace('[Two payments]', '[]')), /missing note text/)
+  assert.throws(() => parse(note + '    sections: [{ heading: Funding }]\n'), /heading and text/)
+  const section = { heading: 'Funding', text: 'Two sources' }
+  assert.deepEqual(parse(note + '    sections: [{ heading: Funding, text: Two sources }]\n').notes[0].sections, [section])
   assert.throws(() => parse(note + '    figure: { src: images/test.png }\n'), /invalid note figure/)
 })
