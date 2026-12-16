@@ -161,6 +161,7 @@ test('parking notes follow the same reader from the map and index and preserve h
   assert.equal(await sections.count(), 0)
   await page.reload()
   assert.equal(await heading.textContent(), 'Payment Flow Diagram')
+  assert.equal(await page.locator('.note-text > :not(h2)').count(), 0)
   const image = page.locator('figure img')
   assert.equal(await image.getAttribute('lang'), 'ko')
   assert.match(await page.locator('figcaption [lang=ko]').innerText(), /최종 발표 18쪽/)
