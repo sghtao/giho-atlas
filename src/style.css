@@ -138,6 +138,7 @@
   display: grid; grid-template-columns: minmax(0,.82fr) minmax(0,1fr); gap: clamp(30px,4cqw,64px);
   margin: clamp(30px,4.4cqw,72px) 0 clamp(30px,3.6cqw,56px);
 }
+#giho-atlas .note-text h2:only-child { grid-column: 1 / -1; }
 #giho-atlas .note-text p { max-width: 62ch; font-size: clamp(17px,1.36cqw,21px); line-height: 1.52; letter-spacing: -.012em; color: #2e2e2e; }
 #giho-atlas .note-text p + p { margin-top: 1em; }
 #giho-atlas .project-note [lang=ko] { word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }

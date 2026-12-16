@@ -20,12 +20,13 @@ function readNotes(notes, filename) {
   insist(Array.isArray(notes), filename + ': notes must be a list')
   const ids = new Set()
   return notes.map(note => {
-    const { id, title, category, lang = 'en', paragraphs, sections, figure } = note ?? {}
+    const { id, title, category, lang = 'en', paragraphs = [], sections, figure } = note ?? {}
     insist(nonempty(id) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) && !ids.has(id), filename + ': give each note a unique slug')
     ids.add(id)
     insist(nonempty(title) && nonempty(category), filename + ': a note needs a title and category')
     insist(lang === 'ko' || lang === 'en', filename + ': invalid note language')
-    insist(Array.isArray(paragraphs) && paragraphs.length && paragraphs.every(nonempty), filename + ': missing note text')
+    insist(Array.isArray(paragraphs) && (paragraphs.length > 0 || figure != null) && paragraphs.every(nonempty),
+      filename + ': missing note text or figure')
     if (sections != null) {
       insist(Array.isArray(sections) && sections.length && sections.every(s => nonempty(s?.heading) && nonempty(s?.text)),
         filename + ': each note section needs a heading and text')

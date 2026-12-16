@@ -13,6 +13,7 @@ export function NotePage({ work, note, view, navigate }: {
   const previous = work.notes[index - 1]
   const next = work.notes[index + 1]
   const { figure } = note
+  const hasText = note.paragraphs.length > 0 || note.sections != null
   useLayoutEffect(() => {
     const title = document.title
     document.title = note.title + ' · ' + work.title + ' · Giho Atlas'
@@ -27,7 +28,7 @@ export function NotePage({ work, note, view, navigate }: {
     </nav>
     <div className="note-text">
       <h2 tabIndex={-1} id="note-heading">{note.title}</h2>
-      <div lang={note.lang}>
+      {hasText && <div lang={note.lang}>
         {note.paragraphs.map((text, i) => <p key={i}>{text}</p>)}
         {note.sections && <ol className="note-sections">
           {note.sections.map(({ heading, text }, i) => <li key={i}>
@@ -35,7 +36,7 @@ export function NotePage({ work, note, view, navigate }: {
             <p>{text}</p>
           </li>)}
         </ol>}
-      </div>
+      </div>}
     </div>
     {figure && <figure>
       <a href={figure.src} target="_blank" rel="noopener noreferrer" aria-label="Open full-size diagram in a new tab">
