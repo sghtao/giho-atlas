@@ -20,16 +20,22 @@ function readNotes(notes, filename) {
   insist(Array.isArray(notes), filename + ': notes must be a list')
   const ids = new Set()
   return notes.map(note => {
-    const { id, title, category, paragraphs, figure } = note ?? {}
+    const { id, title, category, paragraphs, sections, figure } = note ?? {}
     insist(nonempty(id) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) && !ids.has(id), filename + ': give each note a unique slug')
     ids.add(id)
     insist(nonempty(title) && nonempty(category), filename + ': a note needs a title and category')
     insist(Array.isArray(paragraphs) && paragraphs.length && paragraphs.every(nonempty), filename + ': missing note text')
+    if (sections != null) {
+      insist(Array.isArray(sections) && sections.length && sections.every(s => nonempty(s?.heading) && nonempty(s?.text)),
+        filename + ': each note section needs a heading and text')
+    }
     if (figure != null) {
       insist(nonempty(figure.src) && /^images\/[a-z0-9-]+\.(png|webp|jpg)$/.test(figure.src)
         && nonempty(figure.alt) && nonempty(figure.caption), filename + ': invalid note figure')
     }
-    return { id, title, category, paragraphs, ...(figure && { figure: { src: figure.src, alt: figure.alt, caption: figure.caption } }) }
+    return { id, title, category, paragraphs,
+      ...(sections && { sections: sections.map(({ heading, text }) => ({ heading, text })) }),
+      ...(figure && { figure: { src: figure.src, alt: figure.alt, caption: figure.caption } }) }
   })
 }
 

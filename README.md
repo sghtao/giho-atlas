@@ -48,6 +48,8 @@ connections:
 
 `content/works/shared-parking.md`처럼 `notes`에 글을 순서대로 추가하면 지도와 인덱스에 글 수가 표시되고 요약에 Project notes 목록이 생깁니다. 각 글의 `id`는 작업 안에서 고유해야 하며 `category`, `title`, `paragraphs`가 필요합니다. 그림이 있으면 `public/images/`에 저장한 뒤 `figure`에 `src`, `alt`, `caption`을 함께 씁니다. 글은 별도 지도 노드를 만들지 않으며 `?work=shared-parking&note=payment-flow`처럼 직접 열 수 있습니다.
 
+글 안에서 여러 이유를 나눠 설명할 때는 `paragraphs` 다음에 `sections` 목록을 추가합니다. 각 항목의 `heading`과 `text`가 소제목과 본문이 되고, 번호는 순서대로 붙습니다.
+
 `content/works/infra.md`의 `ideas`에 제목 한 줄을 더하면 전구 옆 숫자와 상세 목록이 함께 바뀝니다. 공부할 기술이나 기관을 함께 적을 때는 `title`과 `focus`를 씁니다.
 
 ```yaml

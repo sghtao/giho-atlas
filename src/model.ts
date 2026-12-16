@@ -6,6 +6,7 @@ export type ProjectNote = {
   title: string
   category: string
   paragraphs: string[]
+  sections?: { heading: string; text: string }[]
   figure?: { src: string; alt: string; caption: string }
 }
 export function noteCount(work: Work) {

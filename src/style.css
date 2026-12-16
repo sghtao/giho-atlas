@@ -140,6 +140,15 @@
 }
 #giho-atlas .note-text p { max-width: 62ch; font-size: clamp(17px,1.36cqw,21px); line-height: 1.52; letter-spacing: -.012em; color: #2e2e2e; }
 #giho-atlas .note-text p + p { margin-top: 1em; }
+#giho-atlas .note-sections { list-style: none; padding: 0; margin: 0; }
+#giho-atlas .note-sections li { margin-top: 22px; }
+#giho-atlas .note-sections h3 {
+  display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px;
+  font-size: clamp(19px,1.46cqw,23px); line-height: 1.33; font-weight: 520; letter-spacing: -.02em;
+}
+#giho-atlas .note-sections h3 span {
+  flex: 0 0 21px; color: #5c5c5c; font-size: 15px; font-weight: 400; letter-spacing: 0; font-variant-numeric: tabular-nums;
+}
 #giho-atlas .project-note figure { margin: 0 0 36px; border-top: 1px solid #ddd; }
 #giho-atlas .project-note figure > a { display: block; cursor: zoom-in; }
 #giho-atlas .project-note img { display: block; width: 100%; height: auto; }

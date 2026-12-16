@@ -148,10 +148,16 @@ test('parking notes follow the same reader from the map and index and preserve h
   assert.deepEqual(await notes.locator('strong').allTextContents(), ['Why Deposit Tokens?', 'Payment Flow Diagram'])
   await notes.getByText('Why Deposit Tokens?').click()
   assert.equal(await heading.textContent(), 'Why Deposit Tokens?')
+  const sections = page.locator('.note-sections li')
+  assert.deepEqual(await sections.locator('h3').allTextContents(), [
+    '01 Bank deposits in token form', '02 Programmable payments', '03 Interbank settlement on a unified ledger'
+  ])
+  assert.equal(await sections.locator('p').count(), 3)
   assert.equal(new URL(page.url()).searchParams.get('surface'), 'convex')
   assert.equal(await page.locator('figure img').count(), 0)
   await page.getByRole('link', { name: 'Payment Flow Diagram' }).click()
   assert.equal(new URL(page.url()).searchParams.get('note'), 'payment-flow')
+  assert.equal(await sections.count(), 0)
   await page.reload()
   assert.equal(await heading.textContent(), 'Payment Flow Diagram')
   const image = page.locator('figure img')
