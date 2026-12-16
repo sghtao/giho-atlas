@@ -5,6 +5,7 @@ export type ProjectNote = {
   id: string
   title: string
   category: string
+  lang: 'en' | 'ko'
   paragraphs: string[]
   sections?: { heading: string; text: string }[]
   figure?: { src: string; alt: string; caption: string }

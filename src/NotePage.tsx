@@ -27,7 +27,7 @@ export function NotePage({ work, note, view, navigate }: {
     </nav>
     <div className="note-text">
       <h2 tabIndex={-1} id="note-heading">{note.title}</h2>
-      <div>
+      <div lang={note.lang}>
         {note.paragraphs.map((text, i) => <p key={i}>{text}</p>)}
         {note.sections && <ol className="note-sections">
           {note.sections.map(({ heading, text }, i) => <li key={i}>
@@ -39,10 +39,10 @@ export function NotePage({ work, note, view, navigate }: {
     </div>
     {figure && <figure>
       <a href={figure.src} target="_blank" rel="noopener noreferrer" aria-label="Open full-size diagram in a new tab">
-        <img src={figure.src} alt={figure.alt} />
+        <img lang={note.lang} src={figure.src} alt={figure.alt} />
       </a>
       <figcaption>
-        <span>{figure.caption}</span>
+        <span lang={note.lang}>{figure.caption}</span>
         <a href={figure.src} target="_blank" rel="noopener noreferrer">View full size <span aria-hidden="true">↗</span></a>
       </figcaption>
     </figure>}
