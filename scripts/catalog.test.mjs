@@ -65,6 +65,8 @@ test('project notes require distinct local links, readable text and an accessibl
   const note = '  - id: invoice\n    title: One invoice\n    category: Design\n    paragraphs: [Two payments]\n'
   const parse = notes => readWork(minimal + notes + '---\n', 'project.md')
   assert.equal(parse(note).notes[0].id, 'invoice')
+  assert.equal(parse(note).notes[0].lang, 'en')
+  assert.throws(() => parse(note + '    lang: invalid\n'), /invalid note language/)
   assert.throws(() => parse(note + note), /unique slug/)
   assert.throws(() => parse(note.replace('[Two payments]', '[]')), /missing note text/)
   assert.throws(() => parse(note + '    sections: [{ heading: Funding }]\n'), /heading and text/)

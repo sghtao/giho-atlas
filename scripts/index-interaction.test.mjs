@@ -150,8 +150,9 @@ test('parking notes follow the same reader from the map and index and preserve h
   assert.equal(await heading.textContent(), 'Why Deposit Tokens?')
   const sections = page.locator('.note-sections li')
   assert.deepEqual(await sections.locator('h3').allTextContents(), [
-    '01 Bank deposits in token form', '02 Programmable payments', '03 Interbank settlement on a unified ledger'
+    '01 은행예금의 성격', '02 프로그래밍 기능과 스마트계약', '03 통합원장과 은행 간 통용'
   ])
+  assert.equal(await page.locator('.note-text [lang=ko] p').count(), 4)
   assert.equal(await sections.locator('p').count(), 3)
   assert.equal(new URL(page.url()).searchParams.get('surface'), 'convex')
   assert.equal(await page.locator('figure img').count(), 0)
@@ -161,6 +162,8 @@ test('parking notes follow the same reader from the map and index and preserve h
   await page.reload()
   assert.equal(await heading.textContent(), 'Payment Flow Diagram')
   const image = page.locator('figure img')
+  assert.equal(await image.getAttribute('lang'), 'ko')
+  assert.match(await page.locator('figcaption [lang=ko]').innerText(), /최종 발표 18쪽/)
   assert.deepEqual(await image.evaluate(async img => {
     await img.decode()
     return [img.naturalWidth, img.naturalHeight]
@@ -184,6 +187,33 @@ test('parking notes follow the same reader from the map and index and preserve h
   await page.goto(origin + '/?work=infra&note=payment-flow')
   await page.locator('#work-reader .ideas').waitFor()
   assert.equal(await page.locator('.project-notes, .project-note').count(), 0)
+  assert.deepEqual(errors, [])
+})
+
+test('T-Layer links five Korean notes in order and keeps their English titles', async t => {
+  const atlas = await openAtlas(t, { viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  if (!atlas) return
+  const { page, origin, errors } = atlas
+  const titles = ['Problem', 'Concepts', 'Architecture', 'Contribution', 'Review']
+  await page.goto(origin + '/?view=index&work=t-layer')
+  assert.equal(await page.locator('[data-index-work=t-layer] .note-count').textContent(), '5 notes')
+  assert.deepEqual(await page.locator('.project-notes strong').allTextContents(), titles)
+  await page.locator('.project-notes').getByText('Problem').click()
+  for (const [i, title] of titles.entries()) {
+    assert.equal(await page.locator('#note-heading').textContent(), title)
+    assert.equal(new URL(page.url()).searchParams.get('note'), title.toLowerCase())
+    assert.match(await page.locator('.note-text [lang=ko]').innerText(), /[가-힣]/)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    const links = page.locator('.note-links a')
+    if (i) assert.equal(await links.first().innerText(), titles[i - 1])
+    assert.equal(await links.last().innerText(), titles[i + 1] ?? 'Back to T-Layer')
+    await links.last().click()
+  }
+  await page.locator('[data-index-work=t-layer][aria-pressed=true]').waitFor()
+  await page.getByRole('link', { name: 'View on GitHub' }).waitFor()
+  await page.goto(origin + '/?work=t-layer&note=payment-flow')
+  await page.locator('#work-reader').waitFor()
+  assert.equal(await page.locator('[data-work=t-layer] .note-count').textContent(), '5 notes')
   assert.deepEqual(errors, [])
 })
 
