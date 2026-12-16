@@ -227,6 +227,7 @@ test('the KODA project connects the repo essay to the OTC reader and T-Layer', a
   await related.filter({ hasText: 'KODA' }).click()
   await page.locator('[data-work="koda"][aria-pressed=true]').waitFor()
   assert.match(await page.locator('#work-reader h2').innerText(), /KODA/)
+  assert.equal(await page.locator('[data-work=koda] .note-count').textContent(), '3 notes')
   assert.deepEqual(await page.locator('.edges [data-emphasis="active"]').evaluateAll(edges =>
     edges.map(e => [e.dataset.from, e.dataset.to]).sort()), [['koda', 'custody-otc'], ['rwa-2', 'koda']])
 
@@ -234,6 +235,17 @@ test('the KODA project connects the repo essay to the OTC reader and T-Layer', a
   await page.goto(origin + '/?view=index&work=koda')
   await page.locator('[data-index-work="koda"][aria-pressed=true]').waitFor()
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  const titles = ['Understanding Custody', 'Corporate Custody in Practice', 'Beyond Custody']
+  assert.deepEqual(await page.locator('.project-notes strong').allTextContents(), titles)
+  await page.locator('.project-notes a').first().click()
+  for (const title of titles) {
+    assert.equal(await page.locator('#note-heading').textContent(), title)
+    assert.equal(await page.locator('.note-text').textContent(), title)
+    assert.equal(await page.locator('.project-note figure').count(), 0)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await page.locator('.note-links a').last().click()
+  }
+  await page.locator('[data-index-work="koda"][aria-pressed=true]').waitFor()
   await related.filter({ hasText: 'OTC Brokerage' }).click()
   await page.locator('[data-index-work="custody-otc"][aria-pressed=true]').waitFor()
   await related.filter({ hasText: 'T-Layer' }).click()

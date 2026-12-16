@@ -25,6 +25,10 @@ function readNotes(notes, filename) {
     ids.add(id)
     insist(nonempty(title) && nonempty(category), filename + ': a note needs a title and category')
     insist(lang === 'ko' || lang === 'en', filename + ': invalid note language')
+    if (note.title_only === true) {
+      insist(note.paragraphs == null && sections == null && figure == null, filename + ': remove title_only before adding note content')
+      return { id, title, category, lang, paragraphs: [] }
+    }
     insist(Array.isArray(paragraphs) && (paragraphs.length > 0 || figure != null) && paragraphs.every(nonempty),
       filename + ': missing note text or figure')
     if (sections != null) {
