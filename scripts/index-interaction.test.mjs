@@ -74,66 +74,23 @@ test('Index avatars respond to the whole row, keyboard focus and live motion pre
   assert.deepEqual(errors, [])
 })
 
-test('OTC opens in the shared reader in both views and keeps its existing stage links', async t => {
+test('retired OTC links open the KODA overview and FX links clear the selection', async t => {
   const atlas = await openAtlas(t, { viewport: { width: 1440, height: 940 }, reducedMotion: 'reduce' })
   if (!atlas) return
   const { page, origin, errors } = atlas
-  const title = 'From Custody to OTC Brokerage for Corporate Clients'
-  const currentHeading = () => page.locator('#workspace-heading').innerText()
-  await page.goto(origin)
-  const parking = page.locator('[data-work="shared-parking"]')
-  await parking.click()
-  const focused = await page.locator('.edges [data-emphasis="active"]').evaluateAll(paths =>
-    paths.map(path => [path.dataset.from, path.dataset.to, path.dataset.kind]).sort())
-  assert.deepEqual(focused, [['shared-parking', 'hangang', 'revisited'], ['subsidy', 'shared-parking', 'sequence']])
-  await page.getByRole('button', { name: '전체 지도 보기' }).click()
-  const project = page.locator('[data-work="custody-otc"]')
-  assert.equal(await project.locator('.work-mark canvas').count(), 1)
-  assert.equal(await project.locator('canvas[data-bot-avatar="mech"]').count(), 1)
-  await project.click()
-  assert.equal(await page.locator('#work-reader h2').innerText(), title)
-  assert.equal(await project.getAttribute('aria-pressed'), 'true')
-  await page.getByRole('link', { name: 'Explore project' }).click()
-  assert.equal((await currentHeading()).replace(/\s+/g, ' '), title)
-  await page.getByRole('link', { name: '리서치', exact: true }).click()
-  await page.getByText('아직 등록된 기록이 없습니다.').waitFor()
-  for (const [slug, label] of [['research', '리서치'], ['design', '설계'], ['implementation', '구현']]) {
-    if (slug !== 'research') await page.getByRole('link', { name: label, exact: true }).click()
-    assert.equal(await currentHeading(), label)
-    const template = page.getByRole('link', { name: '기록 서식 보기' })
-    assert.equal(new URL(await template.getAttribute('href')).searchParams.get('stage'), slug)
-    await template.click()
-    assert.equal(new URL(page.url()).searchParams.get('record'), 'template')
-    await page.reload()
-    assert.equal(await currentHeading(), '기록 제목')
-    assert.deepEqual(await page.locator('.record-columns h3').allTextContents(), ['본문', '자료·산출물', '연결된 기록'])
-    await page.getByRole('link', { name: '기록 목록' }).click()
-    assert.equal(await currentHeading(), label)
+  for (const view of ['', 'view=index&']) {
+    await page.goto(origin + '/?' + view + 'work=custody-otc&stage=design&record=template')
+    await page.locator('#work-reader').waitFor()
+    assert.equal(new URL(page.url()).search, '?' + view + 'work=koda')
+    assert.equal(await page.locator('.project-notes strong').count(), 3)
+    await page.goto(origin + '/?' + view + 'work=fx')
+    await page.locator(view ? '[data-index-work=koda]' : '[data-work=koda]').waitFor()
+    assert.equal(new URL(page.url()).search, view ? '?view=index' : '')
+    assert.equal(await page.locator('#work-reader').count(), 0)
+    await page.goBack()
+    await page.locator('#work-reader').waitFor()
+    assert.equal(new URL(page.url()).search, '?' + view + 'work=koda')
   }
-  await page.getByRole('link', { name: '지도', exact: true }).click()
-  await project.waitFor()
-  assert.equal(await project.evaluate(node => node === document.activeElement), true)
-  await page.getByRole('button', { name: 'Index', exact: true }).click()
-  await page.setViewportSize({ width: 390, height: 844 })
-  const row = page.locator('[data-index-work="custody-otc"]')
-  assert.equal(await row.locator('.index-title').textContent(), title)
-  assert.equal(await row.locator('canvas[data-bot-avatar="mech"]').count(), 1)
-  await row.click()
-  assert.equal(await row.getAttribute('aria-pressed'), 'true')
-  await page.getByRole('link', { name: 'Explore project' }).click()
-  await page.getByRole('link', { name: '설계', exact: true }).click()
-  await page.goBack()
-  await page.getByRole('link', { name: '인덱스' }).click()
-  assert.equal(await row.evaluate(node => node === document.activeElement), true)
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
-  await page.goto(origin + '/?work=custody-otc&stage=invalid&record=template')
-  assert.equal(await page.locator('#work-reader h2').innerText(), title)
-  await page.goto(origin + '/?work=custody-otc&stage=design')
-  assert.equal(await currentHeading(), '설계')
-  await page.keyboard.press('Escape')
-  assert.equal((await currentHeading()).replace(/\s+/g, ' '), title)
-  await page.keyboard.press('Escape')
-  await page.locator('#work-reader').waitFor()
   assert.deepEqual(errors, [])
 })
 
@@ -218,7 +175,7 @@ test('T-Layer links five Korean notes in order and keeps their English titles', 
   assert.deepEqual(errors, [])
 })
 
-test('the KODA project connects the repo essay to the OTC reader and T-Layer', async t => {
+test('KODA connects repo research to related projects and keeps three title-only notes', async t => {
   const atlas = await openAtlas(t, { viewport: { width: 1440, height: 940 }, reducedMotion: 'reduce' })
   if (!atlas) return
   const { page, origin, errors } = atlas
@@ -229,7 +186,9 @@ test('the KODA project connects the repo essay to the OTC reader and T-Layer', a
   assert.match(await page.locator('#work-reader h2').innerText(), /KODA/)
   assert.equal(await page.locator('[data-work=koda] .note-count').textContent(), '3 notes')
   assert.deepEqual(await page.locator('.edges [data-emphasis="active"]').evaluateAll(edges =>
-    edges.map(e => [e.dataset.from, e.dataset.to]).sort()), [['koda', 'custody-otc'], ['rwa-2', 'koda']])
+    edges.map(e => [e.dataset.from, e.dataset.to]).sort()), [
+      ['koda', 'korea-japan-stablecoins'], ['rwa-2', 'koda'], ['t-layer', 'koda']
+    ])
 
   await page.setViewportSize({ width: 320, height: 844 })
   await page.goto(origin + '/?view=index&work=koda')
@@ -246,46 +205,44 @@ test('the KODA project connects the repo essay to the OTC reader and T-Layer', a
     await page.locator('.note-links a').last().click()
   }
   await page.locator('[data-index-work="koda"][aria-pressed=true]').waitFor()
-  await related.filter({ hasText: 'OTC Brokerage' }).click()
-  await page.locator('[data-index-work="custody-otc"][aria-pressed=true]').waitFor()
   await related.filter({ hasText: 'T-Layer' }).click()
   await page.locator('[data-index-work="t-layer"][aria-pressed=true]').waitFor()
-  await page.goBack()
   await related.filter({ hasText: 'KODA' }).click()
   await page.locator('[data-index-work="koda"][aria-pressed=true]').waitFor()
   assert.deepEqual(errors, [])
 })
 
-test('FX links the exporter question to OTC and Korea–Japan as related topics', async t => {
+test('the map and index put KODA between T-Layer and Korea–Japan without retired nodes', async t => {
   const atlas = await openAtlas(t, { viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce' })
   if (!atlas) return
   const { page, origin, errors } = atlas
-  const chain = ['t-layer', 'custody-otc', 'fx', 'korea-japan-stablecoins']
+  const chain = ['t-layer', 'koda', 'korea-japan-stablecoins']
   await page.goto(origin)
-  await page.locator('[data-work=fx][data-label=true]').waitFor()
-  const topics = page.locator('.edges [data-kind=topic]')
+  await page.locator('[data-work=koda][data-label=true]').waitFor()
+  const mapIds = await page.locator('[data-work]').evaluateAll(nodes => nodes.map(n => n.dataset.work))
+  assert.ok(!mapIds.includes('custody-otc') && !mapIds.includes('fx'))
+  const parking = page.locator('[data-work="shared-parking"]')
+  await parking.click()
+  const focused = await page.locator('.edges [data-emphasis="active"]').evaluateAll(paths =>
+    paths.map(path => [path.dataset.from, path.dataset.to, path.dataset.kind]).sort())
+  assert.deepEqual(focused, [['shared-parking', 'hangang', 'revisited'], ['subsidy', 'shared-parking', 'sequence']])
+  await page.getByRole('button', { name: '전체 지도 보기' }).click()
   for (let i = 1; i < chain.length; i++) {
     const selector = `.edges [data-from="${chain[i - 1]}"][data-to="${chain[i]}"][data-kind=topic]`
     assert.equal(await page.locator(selector).count(), 1)
   }
-  const direct = page.locator('.edges [data-from=custody-otc][data-to=korea-japan-stablecoins], .edges [data-from=korea-japan-stablecoins][data-to=custody-otc]')
-  assert.equal(await direct.count(), 0)
   const markers = await Promise.all(chain.map(id => page.locator('[data-work="' + id + '"]').boundingBox()))
   assert.ok(markers.every((box, i) => !i || box.x > markers[i - 1].x))
-  await page.locator('[data-work=fx]').click()
-  assert.equal(await topics.evaluateAll(paths => paths.filter(p => p.dataset.emphasis === 'active').length), 2)
-  assert.equal(await page.locator('#work-reader .persona').innerText(), 'Researcher')
+  await page.locator('[data-work=koda]').click()
   assert.equal(await page.locator('.related i[data-kind=topic]').count(), 2)
-  await page.locator('.related button').filter({ hasText: 'OTC Brokerage' }).click()
-  await page.locator('[data-work=custody-otc][aria-pressed=true]').waitFor()
-  await page.locator('.related button').filter({ hasText: 'FX for Exporters' }).click()
   await page.locator('.related button').filter({ hasText: 'Korea–Japan' }).click()
   await page.locator('[data-work=korea-japan-stablecoins][aria-pressed=true]').waitFor()
   await page.setViewportSize({ width: 320, height: 844 })
-  await page.goto(origin + '/?view=index&work=fx')
-  await page.locator('[data-index-work=fx][aria-pressed=true]').waitFor()
+  await page.goto(origin + '/?view=index')
+  await page.locator('[data-index-work=koda]').waitFor()
   const ids = await page.locator('[data-index-work]').evaluateAll(rows => rows.map(row => row.dataset.indexWork))
   assert.deepEqual(ids.slice(ids.indexOf('t-layer'), ids.indexOf('korea-japan-stablecoins') + 1), chain)
+  assert.deepEqual(ids.sort(), mapIds.sort())
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   assert.deepEqual(errors, [])
 })
@@ -314,7 +271,7 @@ test('dragging a work moves its curved edge, while a click follows its relations
   const { page, origin, errors } = atlas
   await page.goto(origin + '/?surface=convex')
   const node = page.locator('[data-work="t-layer"][data-front=true]')
-  const edge = page.locator('.edges [data-from="t-layer"][data-to="custody-otc"]')
+  const edge = page.locator('.edges [data-from="t-layer"][data-to="koda"]')
   await node.waitFor()
   const before = await edge.getAttribute('d')
   const box = await node.boundingBox()
@@ -338,7 +295,7 @@ test('dragging a work moves its curved edge, while a click follows its relations
   await node.click()
   assert.equal(await page.getByRole('link', { name: 'View on GitHub' }).getAttribute('href'), 'https://github.com/BuidlHack-2026-DarkPool-Lite/T-LAYER')
   await page.locator('.related button').click()
-  await page.locator('[data-work="custody-otc"][aria-pressed=true]').waitFor()
+  await page.locator('[data-work="koda"][aria-pressed=true]').waitFor()
   await page.locator('.related button').filter({ hasText: 'T-Layer' }).click()
   await page.getByRole('link', { name: 'View on GitHub' }).waitFor()
   assert.deepEqual(errors, [])
@@ -372,7 +329,7 @@ test('the mobile map pans by touch and keyboard and opens the Korea–Japan rese
   await page.getByRole('button', { name: /Korea–Japan/ }).last().click()
   await page.waitForFunction(() => new URL(location.href).searchParams.get('work') === 'korea-japan-stablecoins')
   assert.equal(await page.locator('.reading h2').textContent(), '한일경제공동체와 스테이블코인')
-  assert.deepEqual((await page.locator('.related strong').allTextContents()).sort(), ['FX for Exporters', 'What Is a Digital Asset?'])
+  assert.deepEqual((await page.locator('.related strong').allTextContents()).sort(), ['KODA · Corporate Custody', 'What Is a Digital Asset?'])
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
   assert.deepEqual(errors, [])
 })

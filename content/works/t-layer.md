@@ -1,5 +1,5 @@
 ---
-index_order: 10
+index_order: 9
 title: T-Layer
 role: Solutions Architect
 state: Completed
@@ -74,9 +74,9 @@ notes:
       - heading: 한계
         text: 평가 모델은 제시된 후보끼리만 비교한다. 선택한 결과가 가능한 모든 조합 중 최선인지는 알 수 없다. 또 TEE 밖에서 백엔드가 접수하는 주문과 정산 후 온체인에 남는 정보는 별도로 살펴봐야 한다.
 connections:
-  - to: custody-otc
+  - to: koda
     kind: topic
-    reason: T-Layer matched private buy and sell orders. How would a custodian compare firm quotes from several dealers for a single corporate order?
+    reason: T-Layer matched private orders. If a company traded assets held in custody, who would approve the transfer after a match?
 ---
 
 I worked on live pricing and AI order matching for our BUIDL Hack 2026 OTC prototype. Before settlement on BNB Chain testnet, we checked each proposed trade against both traders’ price limits and remaining quantities.
