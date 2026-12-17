@@ -1,13 +1,13 @@
 ---
-index_order: 8
+index_order: 9
 id: infra
 title: |-
   Programmable Financial
   Infrastructure in Korea
 role: Solutions Architect
 state: Thinking
-anchor: [1840, 1140]
-label_offset: 33
+anchor: [1710, 931]
+label_offset: 86
 label_side: below
 ideas:
   - id: hangang-besu

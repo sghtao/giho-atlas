@@ -12,14 +12,18 @@ export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.mi
 
 export function createMapScene(catalog: Catalog, surface: ExploreSurface) {
   const works = new Map(catalog.works.map(work => [work.id, work]))
-  const count = new Map<string, number>()
   const curves = catalog.connections.map(edge => {
-    for (const id of [edge.from, edge.to]) count.set(id, (count.get(id) ?? 0) + 1)
     const start = works.get(edge.from)!.anchor, end = works.get(edge.to)!.anchor
     return surface === 'flat' ? [start, end] : sampleCurve(start, end, edge)
   })
-  const hub = [...works.values()].sort((a, b) => (count.get(b.id) ?? 0) - (count.get(a.id) ?? 0))[0]
-  const home = { x: hub?.anchor[0] ?? catalog.width / 2, y: hub?.anchor[1] ?? catalog.height / 2 }
+  // Center the composition even when the most connected project sits near an edge.
+  const middle = { x: catalog.width / 2, y: catalog.height / 2 }
+  const distance = ([x, y]: Point) => Math.hypot(x - middle.x, y - middle.y)
+  const nearest = catalog.works.map(work => work.anchor)
+    .sort((a, b) => distance(a) - distance(b))[0]
+  // On a phone, open on a readable work rather than the gap between groups.
+  const home = (width: number) => width <= 600 && nearest
+    ? { x: nearest[0], y: nearest[1] } : middle
   const left = Math.min(0, ...catalog.works.map(w => w.anchor[0] - w.labelOffset))
   const top = Math.min(0, ...catalog.works.map(w => w.anchor[1] - 150))
   return { surface, curves, home, left, top, right: catalog.width, bottom: catalog.height }

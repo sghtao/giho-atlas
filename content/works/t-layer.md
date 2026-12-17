@@ -1,11 +1,11 @@
 ---
-index_order: 9
+index_order: 10
 title: T-Layer
 role: Solutions Architect
 state: Completed
 url: https://github.com/BuidlHack-2026-DarkPool-Lite/T-LAYER
-anchor: [175, 955]
-label_offset: 104
+anchor: [405, 884]
+label_offset: 72
 label_side: above
 notes:
   - id: problem
@@ -76,7 +76,7 @@ notes:
 connections:
   - to: koda
     kind: topic
-    reason: T-Layer matched private orders. If a company traded assets held in custody, who would approve the transfer after a match?
+    reason: T-Layer explored private order matching. For a corporate OTC trade, who would authorize the custodian to transfer the assets after a match?
 ---
 
 I worked on live pricing and AI order matching for our BUIDL Hack 2026 OTC prototype. Before settlement on BNB Chain testnet, we checked each proposed trade against both traders’ price limits and remaining quantities.
