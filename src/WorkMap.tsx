@@ -69,7 +69,10 @@ export function WorkMap({ catalog, selected, onSelect, onReset, memory }: {
             {work.role && <Byline work={work} count engaged={selected === work.id || previewed === work.id} />}</span>
         </button>)}
     </div>
-    <div className="legend"><span><i />Series or next step</span><span><i className="dashes" />Revisited in later work</span>
+    <div className="legend">
+      <span><i />Series or next step</span>
+      <span><i data-kind="revisited" />Revisited in later work</span>
+      <span><i data-kind="topic" />Related topic</span>
       <div className="map-controls">
         {!unfolded && <span className="drag-hint">Drag to explore</span>}
         {selected ? <button type="button" lang="ko" onClick={() => { onReset(); memory.unfolded = true; setUnfolded(true) }}>전체 지도 보기</button>

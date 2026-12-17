@@ -10,7 +10,8 @@ export function ConnectedWork({ work, catalog, select }: {
     <ul>{links.map(link => {
       const other = catalog.works.find(w => w.id === (link.from === work.id ? link.to : link.from))!
       return <li key={[link.from, link.to, link.kind].join('/')}><button type="button" onClick={() => select(other)}>
-        <i className={link.kind === 'revisited' ? 'dashes' : ''} aria-hidden="true" />
+        <i data-kind={link.kind} aria-hidden="true" />
+        {link.kind === 'topic' && <span className="sr-only">Related topic. </span>}
         <span><strong>{other.title}</strong><small>{link.reason}</small></span>
       </button></li>
     })}</ul>

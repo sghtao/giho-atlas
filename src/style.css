@@ -47,6 +47,7 @@
 #giho-atlas .edges { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #giho-atlas .edges path { fill: none; stroke: #aaa; stroke-width: 1.05; vector-effect: non-scaling-stroke; }
 #giho-atlas .edges [data-kind=revisited] { stroke-dasharray: 4 5; }
+#giho-atlas .edges [data-kind=topic] { stroke-dasharray: 1 5; stroke-linecap: round; }
 #giho-atlas .work-node {
   position: absolute; z-index: 1; left: -16px; top: -16px; width: 32px; height: 32px;
   transform-origin: center; touch-action: inherit;
@@ -81,7 +82,8 @@
 #giho-atlas .map-controls { margin-left: auto; display: flex; align-items: center; gap: 18px; }
 #giho-atlas .map-controls button { min-height: 40px; color: #292929; text-decoration: underline; text-underline-offset: 4px; }
 #giho-atlas :is(.legend,.related) i { display: inline-block; width: 28px; flex: none; border-top: 1px solid #777; }
-#giho-atlas :is(.legend,.related) i.dashes { border-top-style: dashed; }
+#giho-atlas :is(.legend,.related) i[data-kind=revisited] { border-top-style: dashed; }
+#giho-atlas :is(.legend,.related) i[data-kind=topic] { border-top: 2px dotted #777; }
 #giho-atlas .reader { position: relative; display: grid; grid-template-columns: minmax(0, .58fr) minmax(0, 1fr); column-gap: clamp(32px,4cqw,70px); border-top: 1px solid #777; padding: 52px 0 32px; }
 #giho-atlas .close-reader { position: absolute; right: 0; top: 40px; display: inline-flex; align-items: center; min-height: 38px; font-size: 15px; }
 #giho-atlas .reading h2 { max-width: 24ch; font-size: clamp(26px,2.3cqw,36px); font-weight: 550; line-height: 1.13; letter-spacing: -.045em; overflow-wrap: anywhere; }
@@ -190,7 +192,9 @@
   #giho-atlas .hairline-icon { pointer-events: none; }
 }
 @container (max-width: 900px) {
-  #giho-atlas .map-field:not([data-surface=unfolded]) .node-copy { max-width: clamp(204px, 56cqw, var(--node-width, 350px)); }
+  #giho-atlas .map-field:not([data-surface=unfolded]) .node-copy {
+    max-width: min(clamp(204px, 56cqw, 360px), var(--node-width, 350px), calc(60cqw - var(--label-offset, 0px)));
+  }
   #giho-atlas .map-field:not([data-surface=unfolded]) .work-title { white-space: normal; }
   #giho-atlas .reader { grid-template-columns: 1fr; padding: 48px 0 18px; }
   #giho-atlas .close-reader { top: 4px; }

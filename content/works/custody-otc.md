@@ -6,6 +6,8 @@ title: |-
 workspace: true
 role: Solutions Architect
 state: Thinking
-anchor: [605, 1080]
-label_offset: 33
+anchor: [490, 955]
+label_offset: 152
 ---
+
+I first explored corporate OTC trading because I wanted to understand how an exporter could lock in its proceeds in won. How would a company find counterparties, compare firm quotes, approve a trade and settle it?

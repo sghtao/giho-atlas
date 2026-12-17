@@ -256,6 +256,40 @@ test('the KODA project connects the repo essay to the OTC reader and T-Layer', a
   assert.deepEqual(errors, [])
 })
 
+test('FX links the exporter question to OTC and Korea–Japan as related topics', async t => {
+  const atlas = await openAtlas(t, { viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce' })
+  if (!atlas) return
+  const { page, origin, errors } = atlas
+  const chain = ['t-layer', 'custody-otc', 'fx', 'korea-japan-stablecoins']
+  await page.goto(origin)
+  await page.locator('[data-work=fx][data-label=true]').waitFor()
+  const topics = page.locator('.edges [data-kind=topic]')
+  for (let i = 1; i < chain.length; i++) {
+    const selector = `.edges [data-from="${chain[i - 1]}"][data-to="${chain[i]}"][data-kind=topic]`
+    assert.equal(await page.locator(selector).count(), 1)
+  }
+  const direct = page.locator('.edges [data-from=custody-otc][data-to=korea-japan-stablecoins], .edges [data-from=korea-japan-stablecoins][data-to=custody-otc]')
+  assert.equal(await direct.count(), 0)
+  const markers = await Promise.all(chain.map(id => page.locator('[data-work="' + id + '"]').boundingBox()))
+  assert.ok(markers.every((box, i) => !i || box.x > markers[i - 1].x))
+  await page.locator('[data-work=fx]').click()
+  assert.equal(await topics.evaluateAll(paths => paths.filter(p => p.dataset.emphasis === 'active').length), 2)
+  assert.equal(await page.locator('#work-reader .persona').innerText(), 'Researcher')
+  assert.equal(await page.locator('.related i[data-kind=topic]').count(), 2)
+  await page.locator('.related button').filter({ hasText: 'OTC Brokerage' }).click()
+  await page.locator('[data-work=custody-otc][aria-pressed=true]').waitFor()
+  await page.locator('.related button').filter({ hasText: 'FX for Exporters' }).click()
+  await page.locator('.related button').filter({ hasText: 'Korea–Japan' }).click()
+  await page.locator('[data-work=korea-japan-stablecoins][aria-pressed=true]').waitFor()
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto(origin + '/?view=index&work=fx')
+  await page.locator('[data-index-work=fx][aria-pressed=true]').waitFor()
+  const ids = await page.locator('[data-index-work]').evaluateAll(rows => rows.map(row => row.dataset.indexWork))
+  assert.deepEqual(ids.slice(ids.indexOf('t-layer'), ids.indexOf('korea-japan-stablecoins') + 1), chain)
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  assert.deepEqual(errors, [])
+})
+
 test('the Korea–Japan research node clears the other labels and markers on a compact desktop', async t => {
   const atlas = await openAtlas(t, { viewport: { width: 901, height: 850 }, reducedMotion: 'reduce' })
   if (!atlas) return
@@ -338,7 +372,7 @@ test('the mobile map pans by touch and keyboard and opens the Korea–Japan rese
   await page.getByRole('button', { name: /Korea–Japan/ }).last().click()
   await page.waitForFunction(() => new URL(location.href).searchParams.get('work') === 'korea-japan-stablecoins')
   assert.equal(await page.locator('.reading h2').textContent(), '한일경제공동체와 스테이블코인')
-  assert.equal(await page.locator('.related strong').textContent(), 'What Is a Digital Asset?')
+  assert.deepEqual((await page.locator('.related strong').allTextContents()).sort(), ['FX for Exporters', 'What Is a Digital Asset?'])
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
   assert.deepEqual(errors, [])
 })
@@ -348,7 +382,7 @@ test('the Korea–Japan connection stays shallow and clears the deposit-token ca
   if (!atlas) return
   const { page, origin } = atlas
   const subsidy = page.locator('[data-work="subsidy"]')
-  const edge = page.locator('.edges [data-to="korea-japan-stablecoins"]')
+  const edge = page.locator('.edges [data-from="digital-assets"][data-to="korea-japan-stablecoins"]')
   async function checkRoute(flat) {
     const { bendRatio, crossesCaption } = await edge.evaluate(async path => {
       await document.fonts.ready

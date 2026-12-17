@@ -136,7 +136,7 @@ export async function makeCatalog(records, globalConnections = []) {
   for (const link of connections) {
     insist(link && typeof link === 'object', 'A connection must specify both works')
     insist(ids.has(link.from) && ids.has(link.to) && link.from !== link.to, 'Invalid work connection: ' + link.from + ' / ' + link.to)
-    insist(['sequence', 'revisited'].includes(link.kind) && nonempty(link.reason), 'Missing connection type or reason')
+    insist(['sequence', 'revisited', 'topic'].includes(link.kind) && nonempty(link.reason), 'Missing connection type or reason')
     if (link.controls != null) insist(Array.isArray(link.controls) && link.controls.length === 2 && link.controls.every(isPoint), 'Invalid curve controls')
     const key = [link.from, link.to, link.kind].join('/')
     insist(!edges.has(key), 'Duplicate connection ' + key)

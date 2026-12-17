@@ -1,11 +1,11 @@
 ---
-index_order: 10
+index_order: 9
 title: KODA · Corporate Custody
 original_title: KODA 산학협력 · 법인 수탁
 role: Solutions Architect
 state: Completed
-anchor: [1010, 740]
-label_offset: 15
+anchor: [648, 680]
+label_offset: 11
 label_side: below
 notes:
   - id: understanding-custody

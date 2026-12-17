@@ -1,11 +1,11 @@
 ---
-index_order: 9
+index_order: 10
 title: T-Layer
 role: Solutions Architect
 state: Completed
 url: https://github.com/BuidlHack-2026-DarkPool-Lite/T-LAYER
-anchor: [165, 845]
-label_offset: 112
+anchor: [175, 955]
+label_offset: 104
 label_side: above
 notes:
   - id: problem
@@ -75,6 +75,7 @@ notes:
         text: 평가 모델은 제시된 후보끼리만 비교한다. 선택한 결과가 가능한 모든 조합 중 최선인지는 알 수 없다. 또 TEE 밖에서 백엔드가 접수하는 주문과 정산 후 온체인에 남는 정보는 별도로 살펴봐야 한다.
 connections:
   - to: custody-otc
+    kind: topic
     reason: T-Layer matched private buy and sell orders. How would a custodian compare firm quotes from several dealers for a single corporate order?
 ---
 
