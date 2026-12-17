@@ -54,6 +54,14 @@ test('a completed design can receive its portfolio link later', () => {
   assert.equal(parse('url: https://example.org/portfolio\n').url, 'https://example.org/portfolio')
 })
 
+test('recognition is optional and needs the award, event and team together', () => {
+  const parse = extra => readWork('---\ntitle: Project\nrole: Solutions Architect\nstate: Completed\n' + extra + '---\n', 'project.md')
+  assert.equal(parse('').recognition, undefined)
+  assert.throws(() => parse('recognition: { award: First place }\n'), /recognition needs/)
+  assert.deepEqual(parse('recognition: { award: Prize, event: Competition, team: Team }\n').recognition,
+    { award: 'Prize', event: 'Competition', team: 'Team' })
+})
+
 test('connections must point to independent works', async () => {
   const current = await loadCatalog(base)
   const nestedId = current.works.find(w => w.id === 'infra').ideas[0].id

@@ -101,6 +101,18 @@
 #giho-atlas .context h3 { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; font-size: clamp(17px,1.45cqw,21px); font-weight: 550; letter-spacing: -.032em; }
 #giho-atlas .context h3 .idea-icon { width: 34px; height: 27px; }
 #giho-atlas .context section + section { margin-top: 28px; }
+#giho-atlas .recognition {
+  display: grid; gap: 14px; align-self: start; max-width: 405px;
+  font-size: 15px; line-height: 20px; letter-spacing: -.01em; color: #505050; text-wrap: balance;
+}
+#giho-atlas .recognition h3 { font-size: 19px; line-height: 27px; font-weight: 500; letter-spacing: -.4px; color: #121212; }
+#giho-atlas .recognition strong { display: block; margin-bottom: 4px; font-size: 17px; line-height: 22px; font-weight: 500; color: #141414; }
+@container (width > 900px) {
+  #giho-atlas .recognition { grid-column: 1; grid-row: 2; }
+  #giho-atlas .recognition + .context { display: grid; grid-template-rows: subgrid; grid-column: 2; grid-row: 1 / 3; }
+  #giho-atlas .recognition + .context .project-notes { padding-bottom: 28px; }
+  #giho-atlas .recognition + .context .related { margin-top: 0; }
+}
 #giho-atlas .context .ideas li { border-top: 1px solid #ddd; }
 #giho-atlas .project-notes ul { border-bottom: 1px solid #ddd; }
 #giho-atlas .project-notes a {
@@ -197,6 +209,7 @@
   }
   #giho-atlas .map-field:not([data-surface=unfolded]) .work-title { white-space: normal; }
   #giho-atlas .reader { grid-template-columns: 1fr; padding: 48px 0 18px; }
+  #giho-atlas .recognition { margin: 8px 0 14px; }
   #giho-atlas .close-reader { top: 4px; }
   #giho-atlas .reading h2 { max-width: 90%; }
   #giho-atlas .context { padding: 14px 0 0; }
