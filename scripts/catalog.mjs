@@ -60,6 +60,11 @@ export function readWork(source, filename) {
   if (item.state === 'Published') insist(nonempty(item.url), filename + ': missing source URL')
   if (item.url != null) insist(nonempty(item.url) && URL.canParse(item.url) && new URL(item.url).protocol === 'https:', filename + ': expected an HTTPS source URL')
   if (item.original_title != null) insist(nonempty(item.original_title), filename + ': invalid original title')
+  const { recognition } = item
+  if (recognition != null) {
+    insist(nonempty(recognition.award) && nonempty(recognition.event) && nonempty(recognition.team),
+      filename + ': recognition needs an award, event and team')
+  }
   if (item.published_at != null) {
     const date = new Date(item.published_at + 'T00:00:00Z')
     insist(typeof item.published_at === 'string' && Number.isFinite(+date) && date.toISOString().slice(0, 10) === item.published_at, filename + ': expected a date in YYYY-MM-DD format')
@@ -93,6 +98,7 @@ export function readWork(source, filename) {
     url: item.url ?? '', role: item.role, state: item.state, anchor: item.anchor, indexOrder: item.index_order,
     side: item.label_side ?? 'below', labelOffset: item.label_offset ?? 36, wideLabel: item.wide_label ?? workspace,
     ...(item.flat_label_offset && { flatLabelOffset: item.flat_label_offset }),
+    ...(recognition && { recognition: { award: recognition.award, event: recognition.event, team: recognition.team } }),
     ideas, notes: readNotes(item.notes ?? [], filename), summary: source.slice(front[0].length).trim() }
 }
 

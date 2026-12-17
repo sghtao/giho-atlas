@@ -9,6 +9,10 @@ state: Completed
 anchor: [1885, 585]
 label_offset: 34
 label_side: below
+recognition:
+  award: KISA President’s Award · 2nd place
+  event: University competition at 2026 BlockChain Grand Week
+  team: Team Hanaro · Inha University × Hana Financial TI
 notes:
   - id: why-deposit-tokens
     category: Research

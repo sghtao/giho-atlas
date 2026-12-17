@@ -28,6 +28,7 @@ export type Work = {
   date: string
   url: string
   summary: string
+  recognition?: { award: string; event: string; team: string }
   anchor: Point
   labelOffset: number
   flatLabelOffset?: Point

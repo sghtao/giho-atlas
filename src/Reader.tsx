@@ -44,6 +44,11 @@ export function Reader({ work, catalog, navigate, close, view }: {
         Explore project <Arrow />
       </RouteLink>}
     </div>
+    {work.recognition && <section className="recognition" aria-labelledby="recognition-title" lang="en">
+      <h3 id="recognition-title">Recognition</h3>
+      <p><strong>{work.recognition.award}</strong>{work.recognition.event}</p>
+      <p>{work.recognition.team}</p>
+    </section>}
     <div className="context">
       {work.notes.length > 0 && <section className="project-notes" aria-labelledby="notes-title">
         <h3 id="notes-title">Project notes</h3>
