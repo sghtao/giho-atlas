@@ -1,13 +1,13 @@
 ---
-index_order: 6
+index_order: 7
 title: |-
   Shared Parking
   Payments
 original_title: "공유주차 예금토큰 지급·결제 설계"
 role: Solutions Architect
 state: Completed
-anchor: [1885, 585]
-label_offset: 34
+anchor: [1962, 736]
+label_offset: 153
 label_side: below
 recognition:
   award: KISA President’s Award · 2nd place
@@ -39,7 +39,6 @@ connections:
   - from: subsidy
     reason: The subsidy research informed how municipal grants could pay vendors in the shared parking project.
   - to: hangang
-    controls: [[1734, 634], [1625, 747]]
     kind: revisited
     reason: The shared parking design led me back to Project Hangang’s rules for transfers between banks.
 ---

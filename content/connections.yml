@@ -1,29 +1,16 @@
 - from: rwa-1
   to: rwa-2
   kind: sequence
-  reason: The second RWA essay investigates the repo market identified in the first.
+  reason: Part I found that repo accounted for most of the assets classified as represented. Part II asks why financial institutions use blockchains for repo.
 - from: finance-digital
   to: digital-assets
   kind: sequence
-  reason: These are the first and second essays in the digital-assets study series.
+  reason: The first essay in the course series follows a bank transfer. The second asks what rights a digital asset gives its holder.
 - from: subsidy
   to: hangang
-  kind: sequence
-  reason: The subsidy case leads to broader questions about the design of Project Hangang.
+  kind: topic
+  reason: The subsidy essay examines a Phase II use case for Project Hangang. How do the banks settle a payment when the recipient uses a different bank?
 - from: hangang
   to: infra
-  controls: [[1628, 920], [1739, 1025]]
   kind: sequence
-  reason: Project Hangang informs the project's proposed study of deposit tokens with Besu.
-- from: rwa-1
-  to: digital-assets
-  kind: revisited
-  reason: The later essay revisits BUIDL and the distinction between ownership and value transfer.
-- from: rwa-2
-  to: digital-assets
-  kind: revisited
-  reason: The opening recalls the repo study and why financial institutions use blockchains.
-- from: subsidy
-  to: digital-assets
-  kind: revisited
-  reason: The author returns to Project Hangang to explain the deposit holder's claim on the issuing bank.
+  reason: The infrastructure study proposes a Hyperledger Besu experiment to model a deposit token payment between two banks in Project Hangang.

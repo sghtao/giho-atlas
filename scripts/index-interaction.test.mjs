@@ -182,20 +182,22 @@ test('T-Layer links five Korean notes in order and keeps their English titles', 
   assert.deepEqual(errors, [])
 })
 
-test('KODA connects repo research to related projects and keeps three title-only notes', async t => {
+test('KODA keeps three title-only notes and the OTC question belongs with T-Layer', async t => {
   const atlas = await openAtlas(t, { viewport: { width: 1440, height: 940 }, reducedMotion: 'reduce' })
   if (!atlas) return
   const { page, origin, errors } = atlas
   const related = page.locator('.related button')
-  await page.goto(origin + '/?work=rwa-2')
+  await page.goto(origin + '/?work=t-layer')
   await related.filter({ hasText: 'KODA' }).click()
   await page.locator('[data-work="koda"][aria-pressed=true]').waitFor()
   assert.match(await page.locator('#work-reader h2').innerText(), /KODA/)
   assert.equal(await page.locator('[data-work=koda] .note-count').textContent(), '3 notes')
   assert.deepEqual(await page.locator('.edges [data-emphasis="active"]').evaluateAll(edges =>
     edges.map(e => [e.dataset.from, e.dataset.to]).sort()), [
-      ['koda', 'korea-japan-stablecoins'], ['rwa-2', 'koda'], ['t-layer', 'koda']
+      ['t-layer', 'koda']
     ])
+  assert.deepEqual(await related.locator('strong').allTextContents(), ['T-Layer'])
+  assert.equal(await related.locator('i[data-kind=topic]').count(), 1)
 
   await page.setViewportSize({ width: 320, height: 844 })
   await page.goto(origin + '/?view=index&work=koda')
@@ -219,11 +221,17 @@ test('KODA connects repo research to related projects and keeps three title-only
   assert.deepEqual(errors, [])
 })
 
-test('the map and index put KODA between T-Layer and Korea–Japan without retired nodes', async t => {
+test('the map and index distinguish project links from incidental mentions', async t => {
   const atlas = await openAtlas(t, { viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce' })
   if (!atlas) return
   const { page, origin, errors } = atlas
-  const chain = ['t-layer', 'koda', 'korea-japan-stablecoins']
+  const groups = [
+    ['finance-digital', 'digital-assets', 'korea-japan-stablecoins'],
+    ['rwa-1', 'rwa-2'],
+    ['subsidy', 'shared-parking', 'hangang', 'infra'],
+    ['t-layer', 'koda'],
+    ['x402']
+  ]
   await page.goto(origin)
   await page.locator('[data-work=koda][data-label=true]').waitFor()
   const mapIds = await page.locator('[data-work]').evaluateAll(nodes => nodes.map(n => n.dataset.work))
@@ -234,42 +242,54 @@ test('the map and index put KODA between T-Layer and Korea–Japan without retir
     paths.map(path => [path.dataset.from, path.dataset.to, path.dataset.kind]).sort())
   assert.deepEqual(focused, [['shared-parking', 'hangang', 'revisited'], ['subsidy', 'shared-parking', 'sequence']])
   await page.getByRole('button', { name: '전체 지도 보기' }).click()
-  for (let i = 1; i < chain.length; i++) {
-    const selector = `.edges [data-from="${chain[i - 1]}"][data-to="${chain[i]}"][data-kind=topic]`
-    assert.equal(await page.locator(selector).count(), 1)
-  }
-  const markers = await Promise.all(chain.map(id => page.locator('[data-work="' + id + '"]').boundingBox()))
-  assert.ok(markers.every((box, i) => !i || box.x > markers[i - 1].x))
-  await page.locator('[data-work=koda]').click()
-  assert.equal(await page.locator('.related i[data-kind=topic]').count(), 2)
-  await page.locator('.related button').filter({ hasText: 'Korea–Japan' }).click()
-  await page.locator('[data-work=korea-japan-stablecoins][aria-pressed=true]').waitFor()
+  const edges = await page.locator('.edges path').evaluateAll(paths =>
+    paths.map(p => [p.dataset.from, p.dataset.to, p.dataset.kind]).sort())
+  const idsInScope = groups.flat()
+  assert.deepEqual(edges.filter(([a, b]) => idsInScope.includes(a) && idsInScope.includes(b)), [
+    ['digital-assets', 'korea-japan-stablecoins', 'topic'],
+    ['finance-digital', 'digital-assets', 'sequence'],
+    ['hangang', 'infra', 'sequence'],
+    ['rwa-1', 'rwa-2', 'sequence'],
+    ['shared-parking', 'hangang', 'revisited'],
+    ['subsidy', 'hangang', 'topic'],
+    ['subsidy', 'shared-parking', 'sequence'],
+    ['t-layer', 'koda', 'topic']
+  ])
+  await page.locator('[data-work=rwa-2]').click()
+  assert.deepEqual(await page.locator('.related strong').allTextContents(), ['RWA I · One Market, Two Worlds'])
+  await page.locator('[data-work=x402]').click()
+  await page.locator('[data-work=x402][aria-pressed=true]').waitFor()
+  assert.equal(await page.locator('.related').count(), 0)
   await page.setViewportSize({ width: 320, height: 844 })
   await page.goto(origin + '/?view=index')
   await page.locator('[data-index-work=koda]').waitFor()
   const ids = await page.locator('[data-index-work]').evaluateAll(rows => rows.map(row => row.dataset.indexWork))
-  assert.deepEqual(ids.slice(ids.indexOf('t-layer'), ids.indexOf('korea-japan-stablecoins') + 1), chain)
+  assert.deepEqual(ids.filter(id => idsInScope.includes(id)), idsInScope)
   assert.deepEqual(ids.sort(), mapIds.sort())
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   assert.deepEqual(errors, [])
 })
 
-test('the Korea–Japan research node clears the other labels and markers on a compact desktop', async t => {
+test('titles clear other labels and markers across the map on desktop and mobile', async t => {
   const atlas = await openAtlas(t, { viewport: { width: 901, height: 850 }, reducedMotion: 'reduce' })
   if (!atlas) return
   const { page, origin } = atlas
   await page.goto(origin)
-  const topic = page.locator('[data-work="korea-japan-stablecoins"]')
-  const overlaps = await topic.evaluate(async work => {
-    await document.fonts.ready
-    const boxes = node => [...node.querySelectorAll('.work-mark, .node-copy')].map(el => el.getBoundingClientRect())
-    const topicBoxes = boxes(work)
-    const intersects = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
-    return [...work.parentElement.querySelectorAll('.work-node')]
-      .filter(other => other !== work && boxes(other).some(b => topicBoxes.some(a => intersects(a, b))))
-      .map(other => other.dataset.work)
-  })
-  assert.deepEqual(overlaps, [])
+  await page.locator('[data-work=digital-assets][data-label=true]').waitFor()
+  for (const width of [901, 1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 850 })
+    const overlaps = await page.locator('.work-node').evaluateAll(async nodes => {
+      await document.fonts.ready
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+      const boxes = nodes.map(node =>
+        [...node.querySelectorAll('.work-mark, .node-copy')].map(el => el.getBoundingClientRect()))
+      const intersects = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+      return nodes.flatMap((node, i) => nodes.slice(i + 1)
+        .filter((_, j) => boxes[i].some(a => boxes[i + j + 1].some(b => intersects(a, b))))
+        .map(other => [node.dataset.work, other.dataset.work]))
+    })
+    assert.deepEqual(overlaps, [], 'map width ' + width)
+  }
 })
 
 test('dragging a work moves its curved edge, while a click follows its relationship in either direction', async t => {
@@ -316,6 +336,11 @@ test('the mobile map pans by touch and keyboard and opens the Korea–Japan rese
   const field = page.locator('[data-surface=flat]')
   const source = page.locator('[data-work="digital-assets"]')
   await page.locator('[data-work="digital-assets"][data-front=true]').waitFor()
+  for (const id of ['finance-digital', 'digital-assets', 'korea-japan-stablecoins']) {
+    const label = page.locator('[data-work="' + id + '"][data-label=true] .node-copy')
+    const box = await label.boundingBox()
+    assert.ok(box && box.x >= 0 && box.x + box.width <= 390, id + ' should be readable at home')
+  }
   const getTransform = () => source.evaluate(b => b.style.transform)
   const moved = old => page.waitForFunction(before => document.querySelector('[data-work="digital-assets"]').style.transform !== before, old)
   const initial = await getTransform()
@@ -336,7 +361,8 @@ test('the mobile map pans by touch and keyboard and opens the Korea–Japan rese
   await page.getByRole('button', { name: /Korea–Japan/ }).last().click()
   await page.waitForFunction(() => new URL(location.href).searchParams.get('work') === 'korea-japan-stablecoins')
   assert.equal(await page.locator('.reading h2').textContent(), '한일경제공동체와 스테이블코인')
-  assert.deepEqual((await page.locator('.related strong').allTextContents()).sort(), ['KODA · Corporate Custody', 'What Is a Digital Asset?'])
+  assert.deepEqual(await page.locator('.related strong').allTextContents(), ['What Is a Digital Asset?'])
+  assert.equal(await page.locator('.related i[data-kind=topic]').count(), 1)
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
   assert.deepEqual(errors, [])
 })

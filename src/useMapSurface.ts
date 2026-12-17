@@ -8,7 +8,7 @@ export function useMapSurface(field: RefObject<HTMLDivElement>, catalog: Catalog
   useLayoutEffect(() => {
     const el = field.current!
     const scene = createMapScene(catalog, explore)
-    const camera = memory.camera ??= { ...scene.home }
+    const camera = memory.camera ??= { ...scene.home(el.clientWidth) }
     const paths = Array.from(el.querySelectorAll<SVGPathElement>('.edges path'))
     const buttons = new Map(Array.from(el.querySelectorAll<HTMLButtonElement>('[data-work]'), b => [b.dataset.work, b]))
     const nodes = catalog.works.map(work => {
@@ -125,7 +125,7 @@ export function useMapSurface(field: RefObject<HTMLDivElement>, catalog: Catalog
       const step = (e.shiftKey ? .65 : .26) * Math.min(width, height) / zoom
       const moves: Record<string, Camera> = { ArrowLeft: { x: camera.x - step, y: camera.y },
         ArrowRight: { x: camera.x + step, y: camera.y }, ArrowUp: { x: camera.x, y: camera.y - step },
-        ArrowDown: { x: camera.x, y: camera.y + step }, Home: scene.home }
+        ArrowDown: { x: camera.x, y: camera.y + step }, Home: scene.home(width) }
       if (moves[e.key]) { e.preventDefault(); center(moves[e.key]) }
     }
     function focus(e: FocusEvent) {
