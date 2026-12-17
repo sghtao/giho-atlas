@@ -1,5 +1,5 @@
 ---
-index_order: 13
+index_order: 11
 title: |-
   A Korea–Japan Economic
   Community and Stablecoins

@@ -16,8 +16,17 @@ const workById = new Map(catalog.works.map(w => [w.id, w]))
 const indexOrder = [...catalog.works].sort((a, b) =>
   (a.indexOrder ?? Infinity) - (b.indexOrder ?? Infinity) || b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
 const root = document.getElementById('giho-atlas')!
-function readLocation() {
-  return readRoute(location.search, workById, root.dataset.initialWork)
+function readLocation(): AtlasLocation {
+  const route = readRoute(location.search, workById, root.dataset.initialWork)
+  const work = new URLSearchParams(location.search).get('work')
+  if (!route.selected && (work === 'custody-otc' || work === 'fx')) {
+    const next = { view: route.view, selected: work === 'custody-otc' ? 'koda' : null }
+    if (window.self === window.top && /^https?:$/.test(location.protocol)) {
+      history.replaceState(null, '', routeHref(next))
+    }
+    return next
+  }
+  return route
 }
 function App() {
   const [state, setState] = useState(readLocation)

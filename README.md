@@ -44,7 +44,9 @@ connections:
 
 ## 프로젝트에 소재 추가
 
-지도와 인덱스에서 작업을 선택하면 같은 형식의 요약이 열립니다. `index_order`는 인덱스에서의 표시 순서입니다. 기존 법인 OTC의 `workspace: true`는 요약의 Explore project 링크로 연결됩니다. 기존 단계별 주소도 유지합니다.
+지도와 인덱스에서 작업을 선택하면 같은 형식의 요약이 열립니다. `index_order`는 인덱스에서의 표시 순서입니다. `workspace: true`를 지정하면 요약에 Explore project 링크가 생깁니다.
+
+이전 법인 OTC 주소는 KODA 요약으로, FX 주소는 선택한 작업이 없는 지도 또는 인덱스로 연결됩니다.
 
 `content/works/shared-parking.md`처럼 `notes`에 글을 순서대로 추가하면 지도와 인덱스에 글 수가 표시되고 요약에 Project notes 목록이 생깁니다. 각 글의 `id`는 작업 안에서 고유해야 하며 `category`와 `title`이 필요합니다. 본문은 `paragraphs`에 쓰고, 그림만 보여 줄 때는 `paragraphs`를 생략할 수 있습니다. 그림이 있으면 `public/images/`에 저장한 뒤 `figure`에 `src`, `alt`, `caption`을 함께 씁니다. 글은 별도 지도 노드를 만들지 않으며 `?work=shared-parking&note=payment-flow`처럼 직접 열 수 있습니다.
 
