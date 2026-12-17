@@ -21,7 +21,6 @@
   reason: The later essay revisits BUIDL and the distinction between ownership and value transfer.
 - from: rwa-2
   to: digital-assets
-  controls: [[713, 685], [859, 585]]
   kind: revisited
   reason: The opening recalls the repo study and why financial institutions use blockchains.
 - from: subsidy

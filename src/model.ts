@@ -35,7 +35,7 @@ export type Work = {
   ideas: Idea[]
   notes: ProjectNote[]
 }
-export type Connection = { from: string; to: string; kind: 'sequence' | 'revisited'; reason: string; controls?: [Point, Point] }
+export type Connection = { from: string; to: string; kind: 'sequence' | 'revisited' | 'topic'; reason: string; controls?: [Point, Point] }
 export function connected(link: Connection, id: string) {
   return link.from === id || link.to === id
 }
