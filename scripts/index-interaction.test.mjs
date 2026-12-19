@@ -155,30 +155,33 @@ test('parking notes follow the same reader from the map and index and preserve h
   assert.deepEqual(errors, [])
 })
 
-test('T-Layer links five Korean notes in order and keeps their English titles', async t => {
-  const atlas = await openAtlas(t, { viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+test('T-Layer offers only GitHub and opens retired notes at the overview', async t => {
+  const atlas = await openAtlas(t, { viewport: { width: 1440, height: 940 }, reducedMotion: 'reduce' })
   if (!atlas) return
   const { page, origin, errors } = atlas
-  const titles = ['Problem', 'Concepts', 'Architecture', 'Contribution', 'Review']
-  await page.goto(origin + '/?view=index&work=t-layer')
-  assert.equal(await page.locator('[data-index-work=t-layer] .note-count').textContent(), '5 notes')
-  assert.deepEqual(await page.locator('.project-notes strong').allTextContents(), titles)
-  await page.locator('.project-notes').getByText('Problem').click()
-  for (const [i, title] of titles.entries()) {
-    assert.equal(await page.locator('#note-heading').textContent(), title)
-    assert.equal(new URL(page.url()).searchParams.get('note'), title.toLowerCase())
-    assert.match(await page.locator('.note-text [lang=ko]').innerText(), /[가-힣]/)
+  const reader = page.locator('#work-reader')
+  const github = reader.getByRole('link', { name: 'View on GitHub' })
+  const url = 'https://github.com/BuidlHack-2026-DarkPool-Lite/T-LAYER'
+
+  await page.goto(origin + '/?work=t-layer')
+  assert.equal(await reader.locator('h2').innerText(), 'T-Layer')
+  assert.equal(await page.locator('[data-work=t-layer] .note-count').count(), 0)
+  assert.equal(await reader.locator('a').count(), 1)
+  assert.equal(await github.getAttribute('href'), url)
+  assert.equal(await github.getAttribute('target'), '_blank')
+  assert.equal(await reader.locator('.project-notes').count(), 0)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const note of ['problem', 'concepts', 'architecture', 'contribution', 'review']) {
+    const overview = origin + '/?view=index&work=t-layer'
+    await page.goto(overview + '&note=' + note)
+    await page.locator('[data-index-work=t-layer][aria-pressed=true]').waitFor()
+    assert.equal(page.url(), overview)
+    assert.equal(await page.locator('[data-index-work=t-layer] .note-count').count(), 0)
+    assert.equal(await page.locator('.project-notes, .project-note, .note-links').count(), 0)
+    assert.equal(await github.getAttribute('href'), url)
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-    const links = page.locator('.note-links a')
-    if (i) assert.equal(await links.first().innerText(), titles[i - 1])
-    assert.equal(await links.last().innerText(), titles[i + 1] ?? 'Back to T-Layer')
-    await links.last().click()
   }
-  await page.locator('[data-index-work=t-layer][aria-pressed=true]').waitFor()
-  await page.getByRole('link', { name: 'View on GitHub' }).waitFor()
-  await page.goto(origin + '/?work=t-layer&note=payment-flow')
-  await page.locator('#work-reader').waitFor()
-  assert.equal(await page.locator('[data-work=t-layer] .note-count').textContent(), '5 notes')
   assert.deepEqual(errors, [])
 })
 
