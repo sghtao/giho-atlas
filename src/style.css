@@ -89,6 +89,7 @@
 #giho-atlas .reading h2 { max-width: 24ch; font-size: clamp(26px,2.3cqw,36px); font-weight: 550; line-height: 1.13; letter-spacing: -.045em; overflow-wrap: anywhere; }
 #giho-atlas .reading h2:lang(ko) { word-break: keep-all; text-wrap: balance; }
 #giho-atlas .reading h2:focus { outline: none; }
+#giho-atlas .reading h2 + a { display: block; width: fit-content; margin-top: 8px; }
 #giho-atlas .reading .byline { margin: 12px 0 16px; }
 #giho-atlas .reading time { display: block; margin-top: 8px; font-size: 14px; color: #5c5c5c; }
 #giho-atlas .reading p { max-width: 47ch; margin: 0 0 16px; color: #353535; font-size: clamp(15px,1.3cqw,19px); }
@@ -203,11 +204,13 @@
 @media (prefers-reduced-motion: reduce) {
   #giho-atlas .hairline-icon { pointer-events: none; }
 }
+@container (max-width: 540px) {
+  #giho-atlas .map-field:not([data-surface=unfolded]) .work-title { white-space: normal; }
+}
 @container (max-width: 900px) {
   #giho-atlas .map-field:not([data-surface=unfolded]) .node-copy {
     max-width: min(clamp(204px, 56cqw, 360px), var(--node-width, 350px), calc(60cqw - var(--label-offset, 0px)));
   }
-  #giho-atlas .map-field:not([data-surface=unfolded]) .work-title { white-space: normal; }
   #giho-atlas .reader { grid-template-columns: 1fr; padding: 48px 0 18px; }
   #giho-atlas .recognition { margin: 8px 0 14px; }
   #giho-atlas .close-reader { top: 4px; }

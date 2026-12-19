@@ -5,8 +5,8 @@ import { ConnectedWork } from './ConnectedWork'
 import { usePanelEntrance } from './motion'
 import { Arrow, RouteLink, type Navigate } from './ProjectWorkspace'
 
-function sourceLabel(url: string) {
-  const host = new URL(url).hostname.toLowerCase().replace(/^www\./, '')
+function sourceLabel(url: URL) {
+  const host = url.hostname.toLowerCase().replace(/^www\./, '')
   if (host === 'medium.com' || host.endsWith('.medium.com')) return 'Read on Medium'
   if (host === 'github.com') return 'View on GitHub'
   if (host === 'x.com' || host === 'twitter.com') return 'Read on X'
@@ -18,6 +18,11 @@ export function Reader({ work, catalog, navigate, close, view }: {
 }) {
   const box = usePanelEntrance()
   const [roleOpen, setRoleOpen] = useState(false)
+  const source = work.url ? new URL(work.url) : null
+  const blog = source?.hostname === 'velog.io' && /^\/@[^/]+\/posts\/?$/.test(source.pathname)
+  const link = source && <a href={work.url} target="_blank" rel="noopener noreferrer">
+    {blog ? 'Development Blog · Velog' : sourceLabel(source)} <span aria-hidden="true">↗</span>
+  </a>
   useLayoutEffect(() => {
     box.current?.querySelector('h2')?.focus({ preventScroll: true })
     box.current?.scrollIntoView({ block: 'nearest' })
@@ -33,13 +38,14 @@ export function Reader({ work, catalog, navigate, close, view }: {
     <button type="button" className="close-reader" onClick={close}>Back to {view}</button>
     <div className="reading">
       <h2 tabIndex={-1} lang={work.originalTitle ? 'ko' : 'en'}>{work.originalTitle || work.title}</h2>
+      {blog && link}
       {work.date && <time dateTime={work.date}>{work.date}</time>}
       <Byline work={work} roleDisclosure={{ open: roleOpen, toggle: () => setRoleOpen(!roleOpen) }} />
       <p id="atlas-role-note" hidden={!roleOpen}>{work.role === 'Researcher'
         ? 'I compare primary sources and explain how a payment works.'
         : 'I design transaction flows and test how they settle.'}</p>
       {work.summary && <p>{work.summary}</p>}
-      {work.url && <a href={work.url} target="_blank" rel="noopener noreferrer">{sourceLabel(work.url)} <span aria-hidden="true">↗</span></a>}
+      {!blog && link}
       {work.workspace && <RouteLink className="project-link" to={{ view, selected: work.id, stage: 'overview' }} navigate={navigate}>
         Explore project <Arrow />
       </RouteLink>}

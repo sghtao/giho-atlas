@@ -7,7 +7,7 @@ title: |-
 role: Solutions Architect
 state: Thinking
 anchor: [1710, 931]
-label_offset: 86
+label_offset: 174
 label_side: below
 ideas:
   - id: hangang-besu

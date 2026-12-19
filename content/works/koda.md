@@ -1,5 +1,5 @@
 ---
-index_order: 11
+index_order: 12
 title: KODA · Corporate Custody
 original_title: KODA 산학협력 · 법인 수탁
 role: Solutions Architect

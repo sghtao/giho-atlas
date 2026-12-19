@@ -7,7 +7,7 @@ original_title: "한일경제공동체와 스테이블코인"
 role: Researcher
 state: Thinking
 anchor: [1128, 860]
-label_offset: 54
+label_offset: 108
 wide_label: true
 connections:
   - from: digital-assets

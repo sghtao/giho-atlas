@@ -228,7 +228,7 @@ test('the map and index distinguish project links from incidental mentions', asy
   const groups = [
     ['finance-digital', 'digital-assets', 'korea-japan-stablecoins'],
     ['rwa-1', 'rwa-2'],
-    ['subsidy', 'shared-parking', 'hangang', 'infra'],
+    ['subsidy', 'shared-parking', 'hangang', 'infra', 'canton-daml'],
     ['t-layer', 'koda'],
     ['x402']
   ]
@@ -249,6 +249,7 @@ test('the map and index distinguish project links from incidental mentions', asy
     ['digital-assets', 'korea-japan-stablecoins', 'topic'],
     ['finance-digital', 'digital-assets', 'sequence'],
     ['hangang', 'infra', 'sequence'],
+    ['infra', 'canton-daml', 'topic'],
     ['rwa-1', 'rwa-2', 'sequence'],
     ['shared-parking', 'hangang', 'revisited'],
     ['subsidy', 'hangang', 'topic'],
@@ -270,13 +271,51 @@ test('the map and index distinguish project links from incidental mentions', asy
   assert.deepEqual(errors, [])
 })
 
+test('Canton links back to infrastructure and opens the Velog blog from both views', async t => {
+  const atlas = await openAtlas(t, { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
+  if (!atlas) return
+  const { page, origin, errors } = atlas
+  const reader = page.locator('#work-reader')
+  const checkCanton = async () => {
+    assert.equal(await reader.locator('h2').textContent(), 'Canton · Daml')
+    assert.equal(await reader.locator('.state').textContent(), 'Researching')
+    assert.equal(await reader.locator('.reading p:not([hidden])').textContent(), 'I’m studying Daml 3 Foundations.')
+    const link = reader.locator('h2 + a')
+    assert.equal(await link.getAttribute('href'), 'https://velog.io/@sghtao/posts')
+    assert.equal(await link.getAttribute('target'), '_blank')
+    assert.equal(await link.getAttribute('rel'), 'noopener noreferrer')
+    assert.match(await link.textContent(), /Development Blog · Velog/)
+    assert.equal(await reader.locator('.reading a').count(), 1)
+    assert.equal(await reader.locator('.project-notes, .recognition').count(), 0)
+    assert.deepEqual(await reader.locator('.related strong').allTextContents(), ['Programmable Financial Infrastructure in Korea'])
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+  await page.goto(origin)
+  await page.locator('[data-work=canton-daml][data-label=true]').click()
+  await checkCanton()
+  await page.locator('.edges [data-from=infra][data-to=canton-daml][data-kind=topic][data-emphasis=active]').waitFor({ state: 'attached' })
+  await reader.locator('.related button').click()
+  await page.locator('[data-work=infra][aria-pressed=true]').waitFor()
+  assert.equal(await reader.locator('[data-idea=cross-border-canton] .material').textContent(), 'Canton · Daml')
+  await reader.getByRole('button', { name: /Canton · Daml/ }).click()
+  await checkCanton()
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto(origin + '/?view=index')
+  await page.locator('[data-index-work=canton-daml]').click()
+  await checkCanton()
+  await page.reload()
+  await page.locator('[data-index-work=canton-daml][aria-pressed=true]').waitFor()
+  await checkCanton()
+  assert.deepEqual(errors, [])
+})
+
 test('titles clear other labels and markers across the map on desktop and mobile', async t => {
   const atlas = await openAtlas(t, { viewport: { width: 901, height: 850 }, reducedMotion: 'reduce' })
   if (!atlas) return
   const { page, origin } = atlas
   await page.goto(origin)
   await page.locator('[data-work=digital-assets][data-label=true]').waitFor()
-  for (const width of [901, 1440, 768, 390, 320]) {
+  for (const width of [901, 1440, 768, 541, 540, 480, 390, 320]) {
     await page.setViewportSize({ width, height: 850 })
     const overlaps = await page.locator('.work-node').evaluateAll(async nodes => {
       await document.fonts.ready
