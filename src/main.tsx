@@ -18,9 +18,12 @@ const indexOrder = [...catalog.works].sort((a, b) =>
 const root = document.getElementById('giho-atlas')!
 function readLocation(): AtlasLocation {
   const route = readRoute(location.search, workById, root.dataset.initialWork)
-  const work = new URLSearchParams(location.search).get('work')
-  if (!route.selected && (work === 'custody-otc' || work === 'fx')) {
-    const next = { view: route.view, selected: work === 'custody-otc' ? 'koda' : null }
+  const params = new URLSearchParams(location.search)
+  const work = params.get('work')
+  const retiredWork = !route.selected && (work === 'custody-otc' || work === 'fx')
+  const retiredNote = route.selected === 't-layer' && params.has('note') && !route.note
+  if (retiredWork || retiredNote) {
+    const next = retiredWork ? { view: route.view, selected: work === 'custody-otc' ? 'koda' : null } : route
     if (window.self === window.top && /^https?:$/.test(location.protocol)) {
       history.replaceState(null, '', routeHref(next))
     }
